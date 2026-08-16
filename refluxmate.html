@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#B0563F" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="RefluxMate" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<meta name="description" content="A private, on-device acid reflux, GERD and silent reflux (LPR) companion: symptom and episode tracking, a last-bite timer, a low-acid food guide, trigger pattern finder, med streaks and doctor-visit summaries." />
+<title>RefluxMate: Acid Reflux &amp; Silent Reflux Companion</title>
+<style>
+  :root{
+    --pine:#B0563F; --deep:#7E3A29; --leaf:#D08A75; --moss:#9A4A36; --amber:#D99A3B;
+    --ink:#33272A; --soft:#83716C; --line:#EEDDD6; --bg1:#FBF6F3; --bg2:#F5EAE4;
+    --card:#FFFDFC; --good:#3D8A63; --warn:#B07A2A; --warn-soft:#F7EEDD;
+    --clay:#B8342E; --clay-soft:#F8E1DE; --gold:#EFC98A;
+    --grad:linear-gradient(135deg,#C4674E,var(--deep));
+    --radius:22px; --shadow:0 1px 2px rgba(35,60,48,.05),0 14px 38px rgba(31,74,57,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);
+    background:
+      radial-gradient(720px 480px at 8% -4%, rgba(176,86,63,.10), transparent 62%),
+      radial-gradient(640px 420px at 100% 0%, rgba(217,154,59,.12), transparent 60%),
+      radial-gradient(900px 700px at 50% 118%, rgba(208,138,117,.10), transparent 65%),
+      linear-gradient(168deg,var(--bg1),var(--bg2));
+    background-attachment:fixed;min-height:100vh;line-height:1.5;padding-bottom:96px;}
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px;}
+  #filewarn{display:none;position:sticky;top:0;z-index:60;background:#B4562F;color:#fff;padding:12px 16px;font-size:13.5px;line-height:1.5;text-align:center;}
+  #filewarn a{color:#fff;text-decoration:underline;font-weight:700}
+  #installbar{display:none;position:sticky;top:0;z-index:59;background:#F5E3DC;color:#7E3A29;border-bottom:1px solid #E7CFC5;padding:10px 40px 10px 16px;font-size:13.5px;line-height:1.5;text-align:center;}
+  #installbar b{font-weight:800}
+  #installbar a{color:#7E3A29;text-decoration:underline;font-weight:800;cursor:pointer}
+  #installbar .x{position:absolute;right:8px;top:6px;background:none;border:none;font-size:20px;line-height:1;color:#7E3A29;cursor:pointer;padding:4px}
+  header{position:sticky;top:0;z-index:20;background:rgba(251,246,243,.87);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  .head-in{max-width:760px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:12px;justify-content:space-between;}
+  .brand{display:flex;align-items:center;gap:11px;}
+  .brand .mk{width:42px;height:42px;flex-shrink:0;}
+  .brand b{font-size:23px;font-weight:800;letter-spacing:-.5px;}
+  .brand .tg{font-size:12px;color:var(--soft);font-weight:600;margin-top:-3px;}
+  .gear{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  main{padding-top:18px;}
+  .screen{display:none;animation:fade .25s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1.title{font-size:30px;font-weight:800;letter-spacing:-1px;margin-bottom:4px;}
+  .lede{color:var(--soft);font-size:15px;margin-bottom:18px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px;animation:rise .34s cubic-bezier(.2,.7,.3,1) both;}
+  .card:nth-of-type(2){animation-delay:.04s}.card:nth-of-type(3){animation-delay:.08s}.card:nth-of-type(4){animation-delay:.12s}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.card{animation:none}}
+  .card h2{font-size:18px;font-weight:700;margin-bottom:4px;}
+  .card .csub{font-size:13px;color:var(--soft);margin-bottom:14px;}
+  .hero-dark{background:var(--grad);color:#FFF6F1;border:none;}
+  .hero-dark .glabel{color:rgba(255,246,241,.78)}
+  .ff-num{font-family:Georgia,'Times New Roman',serif;font-size:64px;font-weight:700;line-height:1;margin-top:8px;color:#FBEBD2;text-shadow:0 0 34px rgba(239,201,138,.45);}
+  .glabel{font-size:11.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--soft);}
+  .secthead{display:flex;align-items:baseline;justify-content:space-between;margin:20px 2px 10px;}
+  .secthead b{font-size:16px;}
+  .row{display:flex;gap:12px;}
+  .row.wrap{flex-wrap:wrap;}
+  .col{flex:1;}
+  .muted{color:var(--soft);}
+  .disc{font-size:11.5px;color:var(--soft);margin-top:14px;line-height:1.55;}
+  .tiles{display:flex;gap:12px;margin:14px 0;}
+  .tile{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);}
+  .tile .t{font-size:12px;font-weight:700;color:var(--soft);}
+  .tile .b{font-size:26px;font-weight:800;margin-top:2px;font-family:Georgia,serif;}
+  .tile .d{font-size:11.5px;color:var(--soft);margin-top:2px;}
+  .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+  .qi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 6px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);}
+  .qi svg{width:26px;height:26px;stroke:var(--pine);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px;}
+  .btn{border:none;border-radius:14px;font-weight:800;cursor:pointer;font-family:inherit;font-size:14.5px;padding:12px 18px;}
+  .btn-primary{background:var(--pine);color:#fff;}
+  .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);}
+  .btn-sm{padding:9px 14px;font-size:13px;border-radius:12px;}
+  .btn-block{display:block;width:100%;}
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .pill{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 13px;font-size:13.5px;font-weight:700;cursor:pointer;user-select:none;}
+  .pill:focus-visible,.sev span:focus-visible,.qi:focus-visible,.foodrow[role=button]:focus-visible,.tile:focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .pill.on{background:var(--pine);border-color:var(--pine);color:#fff;}
+  .pill.warn.on{background:var(--clay);border-color:var(--clay);}
+  .sevrow{display:flex;align-items:center;gap:8px;margin:9px 0;}
+  .sevrow .lab{flex:1;font-size:14px;font-weight:700;}
+  .sev{display:flex;gap:5px;}
+  .sev span{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;cursor:pointer;background:#fff;}
+  .sev span.on{color:#fff;border-color:transparent;}
+  .sev span.s0.on{background:#9DB5A6}.sev span.s1.on{background:#C9A44E}.sev span.s2.on{background:#D07E3C}.sev span.s3.on{background:#C2483F}.sev span.s4.on{background:#8F2F29}
+  .field{margin:10px 0;}
+  .fl{display:block;font-size:12px;font-weight:800;color:var(--soft);letter-spacing:.6px;text-transform:uppercase;margin-bottom:5px;}
+  input[type=text],input[type=date],input[type=number],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-family:inherit;font-size:14.5px;background:#fff;color:var(--ink);}
+  textarea{min-height:70px;resize:vertical;}
+  .tier{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;border-radius:7px;padding:3px 8px;}
+  .t-eat{background:#E4F0E7;color:#2E6B52}.t-care{background:#F7EEDD;color:#8A5F1C}.t-avoid{background:#F8E4E2;color:#A03A32}
+  .foodrow{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);}
+  .foodrow:last-child{border-bottom:none;}
+  .foodrow .fname{flex:1;font-size:14.5px;font-weight:700;}
+  .foodrow .fnote{font-size:12px;color:var(--soft);font-weight:600;}
+  .mark{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;}
+  .mark.safe{background:#E4F0E7;border-color:#BCD9C7;}
+  .mark.react{background:#F8E4E2;border-color:#EAC1BD;}
+  .wbtn{width:38px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:19px;font-weight:800;cursor:pointer;color:var(--ink);}
+  .fatchip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;}
+  .good-note{background:#F5EAE4;border:1px solid #E7CFC5;border-radius:14px;padding:13px 15px;font-size:13.5px;line-height:1.55;}
+  .redflag{background:var(--clay-soft);border:1.5px solid #EAC1BD;border-radius:16px;padding:15px 16px;font-size:13.5px;line-height:1.6;color:#7C2620;}
+  .tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(251,246,243,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:30;}
+  .tabs-in{max-width:760px;margin:0 auto;display:flex;padding:6px 8px calc(8px + env(safe-area-inset-bottom));}
+  .tab{flex:1;background:none;border:none;font-family:inherit;font-size:11.5px;font-weight:800;color:var(--soft);padding:7px 2px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .tab .ic{font-size:20px;}
+  .tab.on{color:var(--deep);background:#F5E3DC;}
+  .modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(80,40,32,.45);z-index:50;display:none;align-items:flex-end;justify-content:center;}
+  .modal-bg.on{display:flex;}
+  .modal{background:var(--card);border-radius:24px 24px 0 0;padding:24px 22px calc(24px + env(safe-area-inset-bottom));max-width:560px;width:100%;max-height:86vh;overflow:auto;}
+  @media(min-width:760px){.modal-bg{align-items:center;}.modal{border-radius:24px;}}
+  .toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:99px;z-index:70;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:fade .2s ease;}
+  .bars{display:flex;align-items:flex-end;gap:4px;height:76px;margin-top:8px;}
+  .bar{flex:1;background:var(--leaf);border-radius:6px 6px 0 0;min-height:6px;}
+  .legend{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-top:5px;}
+  @media print{
+    header,.tabs,.qa,.btn,#filewarn,#installbar,.wbtn,.mark,.noprint,.modal-bg,.toast{display:none!important;}
+    body{background:#fff;padding-bottom:0;color:#000;}
+    .wrap{max-width:none;padding:0;}
+    main{padding-top:0;}
+    h1.title{font-size:22px;}
+    .lede,.disc,.csub{color:#444;}
+    textarea{border:1px solid #ccc;min-height:60px;}
+    #s-summary::before{content:'RefluxMate · reflux log summary · printed ' attr(data-printed);display:block;font-size:11px;color:#666;margin-bottom:8px;}
+    .screen{display:none!important;} .screen.active{display:block!important;}
+    .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<noscript><div style="background:#B4562F;color:#fff;padding:12px 16px;font:14px/1.5 -apple-system,sans-serif;text-align:center">RefluxMate needs JavaScript to run. Please enable JavaScript for this site, then reload.</div></noscript>
+<script>
+/* Early safety net: if anything in the main script fails to parse or run,
+   show the error on screen instead of a silent white page. */
+(function(){
+  function show(msg){
+    try{
+      var d=document.getElementById('jserrbar');
+      if(!d){
+        d=document.createElement('div'); d.id='jserrbar';
+        d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#B4562F;color:#fff;font:13px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;padding:10px 44px 10px 14px;text-align:left;white-space:pre-wrap;word-break:break-word;box-shadow:0 2px 10px rgba(0,0,0,.25)';
+        var x=document.createElement('button');x.textContent='\u00d7';
+        x.style.cssText='position:absolute;top:6px;right:8px;background:none;border:none;color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:4px';
+        x.onclick=function(){d.parentNode&&d.parentNode.removeChild(d);};
+        d.appendChild(x);
+        var t=document.createElement('div');t.id='jserrtxt';d.appendChild(t);
+        (document.body||document.documentElement).appendChild(d);
+      }
+      var t2=document.getElementById('jserrtxt');
+      if(t2)t2.textContent='RefluxMate hit a snag on this device: '+msg+'\nYour data is safe. Please screenshot this bar and send it to me so I can fix it quickly.';
+    }catch(e){}
+  }
+  window.addEventListener('error',function(ev){show((ev.message||'unknown error')+(ev.lineno?(' [line '+ev.lineno+']'):''));});
+  window.addEventListener('unhandledrejection',function(ev){var r=ev&&ev.reason;show(String(r&&(r.message||r)||'unknown async error'));});
+})();
+</script>
+<div id="filewarn"></div>
+<div id="installbar"><b>Not installed yet?</b> Add RefluxMate to your home screen for the full app, offline. <a onclick="openGuide()">Install guide &amp; disclaimer</a><button class="x" onclick="dismissInstallBar()" aria-label="dismiss">×</button></div>
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <svg class="mk" viewBox="0 0 500 500"><defs><linearGradient id="g" x1="0.05" y1="0" x2="0.95" y2="1"><stop offset="0" stop-color="#C4674E"/><stop offset="0.55" stop-color="#B0563F"/><stop offset="1" stop-color="#7E3A29"/></linearGradient></defs><rect x="46" y="46" width="408" height="408" rx="104" fill="url(#g)"/><path d="M250 112 C 262 170 322 196 322 262 A 72 72 0 0 1 178 262 C 178 216 214 200 226 170 C 236 200 258 214 258 240 A 20 20 0 0 1 250 112 Z" fill="none" stroke="#fff" stroke-width="20" stroke-linejoin="round"/><path d="M212 300 Q 250 270 288 300" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/><path d="M355 108 l10 24 24 10 -24 10 -10 24 -10 -24 -24 -10 24 -10 z" fill="#EFC98A"/></svg>
+      <div><b>RefluxMate</b><div class="tg">reflux companion</div></div>
+    </div>
+    <button class="gear" onclick="openSettings()">⚙️</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="screen active" id="s-home"></section>
+  <section class="screen" id="s-daily"></section>
+  <section class="screen" id="s-food"></section>
+  <section class="screen" id="s-care"></section>
+  <section class="screen" id="s-summary"></section>
+  <section class="screen" id="s-profile"></section>
+</main>
+
+<nav class="tabs" aria-label="Main">
+  <div class="tabs-in">
+    <button class="tab on" data-s="home" onclick="go('home')"><span class="ic">🏠</span>Home</button>
+    <button class="tab" data-s="daily" onclick="go('daily')"><span class="ic">📝</span>Check-in</button>
+    <button class="tab" data-s="food" onclick="go('food')"><span class="ic">🍵</span>Food</button>
+    <button class="tab" data-s="care" onclick="go('care')"><span class="ic">💊</span>Care</button>
+    <button class="tab" data-s="summary" onclick="go('summary')"><span class="ic">📋</span>Visit</button>
+  </div>
+</nav>
+
+<div class="modal-bg" id="modalbg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal"></div>
+</div>
+<script>
+const APP_URL='https://moniuet.github.io/Refluxmate/';
+/* file:// early warning: a downloaded copy cannot be installed to a home screen and often cannot save data */
+(function(){try{
+  if(location.protocol==='file:'){
+    var el=document.getElementById('filewarn');
+    if(el){el.style.display='block';
+      el.innerHTML='<b>You are viewing a downloaded copy.</b> Phones cannot install a saved file as an app, and it may not keep your data. Please open the real RefluxMate at '
+        +'<a href="'+APP_URL+'">'+APP_URL.replace('https://','')+'</a> and add it to your home screen from there. '
+        +'<a href="#" onclick="openGuide();return false;">Show me how</a>';}
+  }
+}catch(e){}})();
+
+/* install prompt capture (Chrome) */
+let deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredInstallPrompt=e;try{render();}catch(err){}});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;try{render();}catch(err){}});
+async function triggerInstall(){
+  if(!deferredInstallPrompt){toast('Install is not available in this browser menu yet');return;}
+  deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;try{render();}catch(err){}
+}
+
+/* ---------------- content data ---------------- */
+const LS='refluxmate-v1';
+const SYMPTOMS=[
+ {k:'heartburn',label:'Heartburn / chest burning',lpr:false},
+ {k:'regurg',label:'Regurgitation / sour taste',lpr:false},
+ {k:'throat',label:'Sore throat / lump-in-throat',lpr:true},
+ {k:'clear',label:'Throat clearing / mucus',lpr:true},
+ {k:'hoarse',label:'Hoarse voice',lpr:true},
+ {k:'cough',label:'Cough (esp. night or after meals)',lpr:true},
+ {k:'bloat',label:'Bloating / burping',lpr:false},
+ {k:'night',label:'Woken at night by symptoms',lpr:false},
+ {k:'swallow',label:'Difficulty or pain swallowing',lpr:false},
+];
+const FOODTAGS=[
+ {k:'coffee',e:'\u2615',label:'Coffee / caffeine',fat:0},
+ {k:'alcohol',e:'\uD83C\uDF77',label:'Alcohol',fat:0},
+ {k:'choc',e:'\uD83C\uDF6B',label:'Chocolate',fat:0},
+ {k:'tomato',e:'\uD83C\uDF45',label:'Tomato / citrus / vinegar',fat:0},
+ {k:'spicy',e:'\uD83C\uDF36\uFE0F',label:'Spicy food',fat:0},
+ {k:'fried',e:'\uD83C\uDF5F',label:'Fried / fatty food',fat:0},
+ {k:'fizzy',e:'\uD83E\uDD64',label:'Fizzy drinks',fat:0},
+ {k:'mint',e:'\uD83C\uDF3F',label:'Mint / peppermint',fat:0},
+ {k:'onion',e:'\uD83E\uDDC5',label:'Onion / garlic',fat:0},
+ {k:'cheese',e:'\uD83E\uDDC0',label:'Cheese / cream / butter',fat:0},
+ {k:'bigmeal',e:'\uD83C\uDF7D\uFE0F',label:'Large meal',fat:0},
+ {k:'lowacid',e:'\uD83C\uDF75',label:'Gentle low-acid day',fat:0},
+];
+const TRIGGERS=[
+ {k:'late',e:'\uD83C\uDF19',label:'Ate within 3h of bed'},
+ {k:'lying',e:'\uD83D\uDECB\uFE0F',label:'Lay down after eating'},
+ {k:'bending',e:'\uD83E\uDDCE',label:'Bending / lifting after a meal'},
+ {k:'tight',e:'\uD83D\uDC56',label:'Tight waistband / belt'},
+ {k:'stress',e:'\uD83D\uDE25',label:'Stressful day'},
+ {k:'sleep',e:'\uD83D\uDE34',label:'Poor sleep'},
+ {k:'smoke',e:'\uD83D\uDEAC',label:'Smoked / vaped'},
+ {k:'painkiller',e:'\uD83D\uDC8A',label:'Took ibuprofen / aspirin'},
+ {k:'skipped',e:'\u23ED\uFE0F',label:'Skipped meals / long gap'},
+ {k:'talk',e:'\uD83D\uDDE3\uFE0F',label:'Heavy voice use (LPR)'},
+];
+const RELIEFS=[
+ {k:'antacid',e:'\uD83E\uDDF4',label:'Antacid / alginate (e.g. Gaviscon)'},
+ {k:'water',e:'\uD83D\uDCA7',label:'Sipped water'},
+ {k:'upright',e:'\uD83E\uDDCD',label:'Stayed upright'},
+ {k:'walk',e:'\uD83D\uDEB6',label:'Gentle walk'},
+ {k:'gum',e:'\uD83E\uDED8',label:'Chewed (non-mint) gum'},
+ {k:'raise',e:'\uD83D\uDECF\uFE0F',label:'Raised head of bed'},
+ {k:'loosen',e:'\uD83D\uDC55',label:'Loosened clothing'},
+ {k:'left',e:'\u2B05\uFE0F',label:'Slept on left side'},
+];
+const DURS=['A few minutes','Under 1 hour','1\u20133 hours','Most of the day / night'];
+const PAINLOCS=[['chest','Behind the breastbone'],['epi','Upper stomach'],['throat','Throat'],['voice','Voice box / hoarse'],['mouth','Sour taste in mouth'],['back','Between shoulder blades']];
+const SITUATIONS=['Acid reflux / GERD (heartburn)','Silent reflux / LPR (throat, voice, cough)','Both heartburn and throat symptoms','Newly diagnosed / investigating','Coming off a PPI (tapering)'];
+const MED_OPTIONS=['None / as-needed only','Omeprazole','Lansoprazole','Esomeprazole','Pantoprazole','Famotidine (H2 blocker)','Alginate (Gaviscon) as prescribed','Other (please specify)'];
+
+/* Tiered food guide: [group, [name, note, tier]] tier: eat|care|avoid */
+const FOODLIST=[
+ ['Everyday staples',[
+  ['Porridge / oats','the reflux breakfast of choice','eat'],
+  ['Rice, couscous, quinoa','plain grains settle things','eat'],
+  ['Pasta with olive-oil or pesto-free herb sauces','skip the tomato sauce','eat'],
+  ['Wholemeal bread, bagels, crumpets','toast is gentler than fresh for many','eat'],
+  ['Potatoes (boiled, baked, mashed)','not fried or roasted in lots of fat','eat'],
+  ['Sweet potato','soothing, mild, filling','eat'],
+  ['Wholegrain cereal with low-fat milk','avoid chocolate or very sugary types','eat'],
+  ['Rice cakes, oatcakes, plain crackers','snacks that behave','eat'],
+  ['White bread','fine, less fibre','care'],
+  ['Granola with nuts and honey','fat and sugar together can trigger','care'],
+ ]],
+ ['Protein',[
+  ['Skinless chicken or turkey','grilled, baked or poached','eat'],
+  ['White fish (cod, haddock, plaice)','steamed or baked','eat'],
+  ['Egg whites','the yolks are the fatty bit','eat'],
+  ['Tofu (plain, baked)','gentle plant protein','eat'],
+  ['Beans and lentils (small portions)','fibre helps, wind is the risk','eat'],
+  ['Whole eggs','fine for most, watch fried','care'],
+  ['Lean beef or pork, trimmed','moderate portions','care'],
+  ['Salmon and oily fish','healthy fats, but fat relaxes the valve','care'],
+  ['Prawns','fine unless fried or in garlic butter','care'],
+  ['Sausages, bacon, salami','high fat + often spiced','avoid'],
+  ['Fatty or fried meat, skin-on','fat is the classic reflux trigger','avoid'],
+ ]],
+ ['Fruit & veg',[
+  ['Bananas','the reflux-friendly fruit','eat'],
+  ['Melon (cantaloupe, honeydew, watermelon)','low acid, hydrating','eat'],
+  ['Pears and apples (sweet varieties)','mild, fibre-rich','eat'],
+  ['Green veg: broccoli, green beans, courgette','steamed or roasted lightly','eat'],
+  ['Root veg: carrots, parsnip, beetroot','sweet and soothing','eat'],
+  ['Cucumber, lettuce, celery','crunchy and calm','eat'],
+  ['Ginger (fresh, in tea or cooking)','many find it settles the stomach','eat'],
+  ['Berries (small portions)','mildly acidic; watch how you do','care'],
+  ['Cooked onion and garlic','less trigger-y than raw for many','care'],
+  ['Pineapple, grapes, plums','mid-acid: test them','care'],
+  ['Tomatoes and tomato sauce, ketchup','one of the biggest triggers','avoid'],
+  ['Citrus: oranges, lemons, grapefruit, juice','high acid','avoid'],
+  ['Raw onion and garlic','relaxes the valve, classic trigger','avoid'],
+  ['Peppermint and spearmint','relaxes the valve; the surprise trigger','avoid'],
+  ['Chilli, curry powder, hot sauce','irritates directly','avoid'],
+ ]],
+ ['Dairy',[
+  ['Skimmed / semi-skimmed milk','fine for most in small amounts','eat'],
+  ['Low-fat plain yogurt','soothing; avoid fruit-on-the-bottom sugar bombs','eat'],
+  ['Cottage cheese, quark','low fat, mild','eat'],
+  ['Oat or almond milk (unsweetened)','naturally low acid','eat'],
+  ['Hard cheese, small amounts','fine for many in moderation','care'],
+  ['Ice cream, cream, full-fat cheese, butter','fat and cold both provoke','avoid'],
+ ]],
+ ['Sauces & flavour',[
+  ['Fresh herbs: basil, parsley, dill, thyme','flavour without acid','eat'],
+  ['Ginger, turmeric, cumin, fennel','gentle spices','eat'],
+  ['Olive oil, small amounts','a teaspoon, not a glug','eat'],
+  ['Honey, maple syrup','sweetness without acidity','eat'],
+  ['Mustard, mayonnaise (light)','moderate','care'],
+  ['Soy sauce','salty and fermented; test','care'],
+  ['Vinegar, vinaigrettes, pickles','acid straight in','avoid'],
+  ['Pesto, creamy sauces, gravies','fat-heavy','avoid'],
+  ['Black pepper (heavy), chilli flakes','irritants','avoid'],
+ ]],
+ ['Drinks',[
+  ['Water (still), little and often','the safest thing there is','eat'],
+  ['Herbal tea: chamomile, ginger, liquorice, fennel','not peppermint','eat'],
+  ['Alkaline / high-pH water (pH 8+)','some LPR people find it soothes the throat','eat'],
+  ['Decaf tea and coffee (small)','still some acid; test','care'],
+  ['Low-fat milk drinks','fine in moderation','care'],
+  ['Coffee (esp. on an empty stomach)','caffeine relaxes the valve, acid irritates','avoid'],
+  ['Alcohol, especially wine and spirits','one of the biggest triggers','avoid'],
+  ['Fizzy drinks, sparkling water','gas pushes acid up','avoid'],
+  ['Citrus and tomato juice','acid direct','avoid'],
+  ['Energy drinks','caffeine + acid + fizz','avoid'],
+ ]],
+];
+/* which quick-add chip maps to which check-in tag, so the pattern finder can merge them */
+const CHIPMAP={'Coffee':'coffee','Glass of wine':'alcohol','Fizzy drink':'fizzy','Chocolate':'choc','Tomato-based meal':'tomato','Spicy meal':'spicy','Fried / fatty meal':'fried','Late meal (within 3h of bed)':'late','Large meal':'bigmeal','Mint':'mint'};
+/* quick-add trigger portions */
+const FATCHIPS=[
+ ['Coffee',1],['Glass of wine',1],['Fizzy drink',1],['Chocolate',1],['Tomato-based meal',1],
+ ['Spicy meal',1],['Fried / fatty meal',2],['Late meal (within 3h of bed)',2],['Large meal',1],['Mint',1],
+];
+/* meal ideas: [name, trigger score 0-3, note], by category */
+const MEALS={
+ 'Breakfast':[
+  ['Porridge with banana and honey',0,'the classic reflux-calm start'],
+  ['Overnight oats with pear',0,'oats + low-fat yogurt + grated pear'],
+  ['Wholemeal toast with almond butter (thin)',0,'skip jam if fruit sugars bother you'],
+  ['Scrambled egg whites on toast',0,'no butter in the pan'],
+  ['Melon and low-fat yogurt bowl',0,'cantaloupe or honeydew'],
+  ['Banana oat pancakes',0,'recipe below, dry pan'],
+  ['Wholegrain cereal with oat milk',0,'no chocolate hoops'],
+  ['Poached egg on toast',1,'the yolk adds a little fat'],
+  ['Baked oat squares',0,'recipe below, a week of breakfasts'],
+  ['Ginger tea and crumpets with honey',0,'gentle morning'],
+ ],
+ 'Lunch':[
+  ['Chicken and cucumber wholemeal sandwich',0,'no mayo, or a light scrape'],
+  ['Turkey and lettuce wrap',0,'plain yogurt instead of sauce'],
+  ['Jacket potato with cottage cheese',0,'chives, not chilli'],
+  ['Jacket potato with tuna (in water) and sweetcorn',0,'light mayo at most'],
+  ['Carrot and ginger soup with a roll',0,'recipe below'],
+  ['Chicken noodle soup',0,'recipe below'],
+  ['Couscous salad with cucumber, herbs and chicken',0,'olive oil, no vinegar or lemon'],
+  ['Rice bowl with baked tofu and steamed greens',0,'a little soy or ginger'],
+  ['Egg-white and spinach omelette',0,'non-stick pan'],
+  ['Hummus (small) with cucumber and oatcakes',1,'go easy on garlic-heavy hummus'],
+  ['Cheese sandwich',2,'fat and often tomato: a common lunch trigger'],
+ ],
+ 'Dinner':[
+  ['Baked cod with rice and green beans',0,'recipe below'],
+  ['Grilled chicken, new potatoes and broccoli',0,'herbs and a little olive oil'],
+  ['Turkey meatballs with courgette \u201cpasta\u201d',0,'recipe below, no tomato sauce'],
+  ['Chicken and ginger stir-fry with rice',0,'recipe below, no chilli'],
+  ['Sweet potato and chickpea traybake',0,'recipe below'],
+  ['Salmon with quinoa and steamed veg',1,'oily fish: watch portion'],
+  ['Herb-roast chicken dinner, skin off',1,'skim the gravy'],
+  ['Prawn and pea risotto (no wine)',1,'recipe below'],
+  ['Cottage pie with 5% mince',1,'no Worcestershire sauce or wine'],
+  ['Pesto pasta',2,'garlic and oil: many find it triggers'],
+  ['Spaghetti bolognese',3,'tomato + onion + fat: the triple threat'],
+  ['Takeaway curry or pizza',3,'the classic bad-night story'],
+ ],
+ 'Evening & bedtime':[
+  ['Nothing (finish eating 3h before bed)',0,'the single most effective habit'],
+  ['Small banana',0,'if you must have something'],
+  ['A few plain crackers',0,'dry and gentle'],
+  ['Chamomile or ginger tea',0,'not peppermint'],
+  ['Small glass of oat milk',0,'warm if you like'],
+  ['Late big meal',3,'the thing to design out'],
+  ['Cheese and biscuits',3,'fat, late: a night-time reflux special'],
+ ],
+ 'Snacks & sweet':[
+  ['Banana',0,'the reliable one'],
+  ['Melon chunks',0,'hydrating and low acid'],
+  ['Rice cakes with almond butter (thin)',0,'crunchy and calm'],
+  ['Oatcakes with cottage cheese',0,'savoury and settling'],
+  ['Low-fat plain yogurt with honey',0,'stir in a little cinnamon'],
+  ['Baked apple with cinnamon',0,'recipe below'],
+  ['Ginger biscuits (2)',0,'ginger helps many people'],
+  ['Pretzels or plain popcorn',0,'the crisp swap'],
+  ['Dark chocolate',2,'chocolate relaxes the valve; a square, not a bar'],
+  ['Citrus fruit or juice',3,'acid straight onto the problem'],
+ ],
+ 'Batch & freezer':[
+  ['Carrot and ginger soup, frozen portions',0,'recipe below'],
+  ['Chicken noodle soup base',0,'freeze without noodles'],
+  ['Turkey meatballs, cooked and frozen',0,'recipe below'],
+  ['Cooked rice portions',0,'cool fast, freeze flat'],
+  ['Baked oat squares batch',0,'recipe below'],
+  ['Poached and shredded chicken',0,'for wraps and rice bowls'],
+ ],
+};
+/* smart swaps when eating out */
+const EATOUT=[
+ ['Italian','Plain grilled fish or chicken, risotto without wine, or pasta with an olive-oil-and-herb sauce. Not tomato sauces, garlic bread, or anything creamy. Ask for no vinegar on the salad.'],
+ ['Indian','The hardest one. Mildest dishes only (a plain tandoori chicken, plain rice, plain naan). Skip curries with tomato, onion and chilli, which is most of them.'],
+ ['Chinese','Steamed rice, steamed fish, chicken and vegetable dishes with ginger. Not sweet-and-sour, chilli, or anything battered and fried.'],
+ ['Pub','Grilled chicken or fish with jacket potato and veg. Skip chips, pies, gravy, and anything with a wine or tomato base.'],
+ ['Caf\u00e9','Porridge, toast, egg on toast, chicken sandwich. Ask for herbal tea over coffee. Skip the pastries and the flat white.'],
+ ['Sushi','Actually a good option: rice and fish, avoid the pickled ginger, wasabi and soy overload.'],
+ ['Drinks out','Still water, herbal tea, or a low-fat milky drink. If you drink alcohol, small, slow, with food, and never within 3 hours of bed.'],
+ ['The golden rule','Whatever the menu: smaller portion, eat slowly, stay upright afterwards, and leave 3 hours before lying down.'],
+];
+/* recipes: n, serves, fat per serving (g), mins, tag, ingredients[], steps[] */
+const RECIPES=[
+ {n:'Carrot and ginger soup',serves:4,fat:0,mins:30,tag:'Gentle',
+  ing:['1 onion, chopped (leave out if raw onion is a trigger)','4 carrots, chopped','1 potato, cubed','thumb of fresh ginger, grated','1 litre vegetable stock (low salt)','pinch of salt'],
+  steps:['Soften the onion in a splash of stock. Add carrots, potato, ginger and the rest of the stock.','Simmer 20 minutes until soft.','Blend smooth. Ginger and carrot together are about as reflux-friendly as soup gets.']},
+ {n:'Chicken noodle soup',serves:4,fat:0,mins:30,tag:'Gentle',
+  ing:['2 skinless chicken breasts','1.2 litres chicken stock','2 carrots, 2 celery sticks, sliced','2 nests egg noodles','fresh parsley','no lemon (skip the usual squeeze)'],
+  steps:['Poach the chicken in the stock with the veg for 15 minutes; lift out and shred.','Cook the noodles in the broth, return the chicken.','Parsley to finish. Comfort in a bowl, without the acid.']},
+ {n:'Baked cod with herbs and rice',serves:2,fat:0,mins:25,tag:'Main',
+  ing:['2 cod fillets','fresh dill or parsley','1 tsp olive oil','pinch of salt','rice and green beans to serve'],
+  steps:['Heat the oven to 200\u00b0C. Rub the fish with the teaspoon of oil, herbs and salt.','Bake 15\u201318 minutes.','Serve on rice with steamed green beans. No lemon needed: dill does the lifting.']},
+ {n:'Turkey meatballs with courgette \u201cpasta\u201d',serves:4,fat:0,mins:35,tag:'Main',
+  ing:['500g turkey mince (2\u20135%)','1 egg white','3 tbsp breadcrumbs','handful of parsley and basil','2 courgettes, spiralised or ribboned','1 tbsp olive oil, splash of stock'],
+  steps:['Mix mince, egg white, breadcrumbs and herbs. Roll into 16 balls.','Bake at 200\u00b0C for 18 minutes.','Soften the courgette ribbons in the oil and stock for 3 minutes. Serve the meatballs on top. Bolognese energy, none of the tomato.']},
+ {n:'Chicken and ginger stir-fry',serves:2,fat:0,mins:15,tag:'Main',
+  ing:['2 skinless chicken breasts, sliced','thumb of ginger, grated','1 tsp oil','pak choi, carrots, green beans','1 tbsp low-salt soy','rice to serve'],
+  steps:['Stir-fry the chicken in the teaspoon of oil until golden.','Add ginger and veg; 3 minutes.','Splash of soy and serve on rice. No chilli, no garlic, and it still tastes like a takeaway.']},
+ {n:'Sweet potato and chickpea traybake',serves:4,fat:0,mins:40,tag:'Main',
+  ing:['2 sweet potatoes, cubed','1 tin chickpeas, drained','1 courgette, chunked','1 tbsp olive oil','1 tsp cumin, 1 tsp turmeric','handful of coriander'],
+  steps:['Toss everything except the coriander in the oil and spices.','Roast at 200\u00b0C for 30\u201335 minutes, turning once.','Coriander to finish. Warm spices, no heat.']},
+ {n:'Prawn and pea risotto (no wine)',serves:2,fat:1,mins:35,tag:'Main',
+  ing:['150g risotto rice','1 shallot, finely chopped (or skip)','700ml hot vegetable stock','150g cooked prawns','100g peas','1 tbsp low-fat cr\u00e8me fra\u00eeche','parsley'],
+  steps:['Soften the shallot in a splash of stock. Stir in the rice for a minute.','Add stock a ladle at a time, stirring, about 20 minutes.','Stir in prawns, peas and cr\u00e8me fra\u00eeche. Finish with parsley. The wine was never the point.']},
+ {n:'Herb-roast chicken traybake',serves:4,fat:1,mins:50,tag:'Main',
+  ing:['4 skinless chicken thighs','600g new potatoes, halved','2 carrots, chunked','1 tbsp olive oil','thyme and rosemary','pinch of salt'],
+  steps:['Toss everything in the oil and herbs.','Roast at 200\u00b0C for 40 minutes, turning once.','Rest 5 minutes. Sunday-roast comfort without gravy or wine.']},
+ {n:'Banana oat pancakes',serves:2,fat:0,mins:15,tag:'Breakfast & sweet',
+  ing:['1 ripe banana','1 egg white (or 1 egg)','50g oats','splash of oat milk','pinch of cinnamon'],
+  steps:['Blitz or mash everything into a thick batter.','Cook small pancakes in a dry non-stick pan, 2 minutes a side.','Serve with sliced banana and a drizzle of honey.']},
+ {n:'Baked oat squares',serves:8,fat:0,mins:35,tag:'Breakfast & sweet',
+  ing:['200g oats','2 ripe bananas, mashed','300ml oat milk','1 egg','2 tbsp honey','1 tsp cinnamon','handful of sultanas'],
+  steps:['Mix everything and pour into a lined tin.','Bake at 180\u00b0C for 25\u201330 minutes until set.','Cool, cut into 8. Breakfast sorted for the week.']},
+ {n:'Baked apples with cinnamon',serves:2,fat:0,mins:35,tag:'Breakfast & sweet',
+  ing:['2 sweet eating apples, cored','2 tbsp sultanas','1 tsp cinnamon','1 tbsp honey','low-fat plain yogurt to serve'],
+  steps:['Stuff the apples with sultanas, cinnamon and honey.','Bake at 180\u00b0C for 25\u201330 minutes until soft.','Serve warm with the yogurt.']},
+ {n:'Melon and mint-free fruit bowl',serves:2,fat:0,mins:5,tag:'Breakfast & sweet',
+  ing:['half a cantaloupe or honeydew, cubed','1 banana, sliced','1 pear, cubed','low-fat yogurt and a drizzle of honey'],
+  steps:['Combine the fruit.','Top with yogurt and honey.','The point: sweet fruit that never touches the acid list.']},
+ {n:'Ginger and honey tea',serves:1,fat:0,mins:10,tag:'Gentle',
+  ing:['thumb of fresh ginger, sliced','300ml boiling water','1 tsp honey'],
+  steps:['Steep the ginger in the water for 8 minutes.','Stir in the honey.','A calming after-dinner drink, and the one to reach for instead of coffee.']},
+ {n:'Oat milk golden latte (caffeine-free)',serves:1,fat:0,mins:5,tag:'Gentle',
+  ing:['250ml oat milk','1/2 tsp turmeric','pinch of cinnamon and ginger','1 tsp honey'],
+  steps:['Warm the milk gently with the spices.','Whisk in the honey.','A cosy latte with none of the coffee, and none of the 2am payback.']},
+];
+/* ---------------- state ---------------- */
+function blank(){return {
+  profile:{name:'',situation:'',surgery:'',budget:5,med:'',medOther:'',dose:'',when:'morning'},
+  reminders:{checkinOn:true,checkinDays:2,doseOn:false,notify:false,doseTime:'08:00',lastNotifyDate:''},
+  settings:{},
+  checkins:[], doses:[], labs:[], notes:'',
+  fat:{}, foodmarks:{}, customfoods:[], reintro:null, reintros:[],
+  shopping:{}, plan:{}, weights:[], water:{}, chips:{}, rescue:{}, lastBackup:'', attack:null, lastBite:null, bedtime:'22:30',
+  onboarded:false, seen:true
+};}
+function load(){try{
+  const r=localStorage.getItem(LS); if(!r) return blank();
+  const b=blank(); const saved=JSON.parse(r);
+  const s=Object.assign(b,saved);
+  s.profile=Object.assign(blank().profile, saved.profile||{});
+  s.reminders=Object.assign(blank().reminders, saved.reminders||{});
+  if(typeof s.installBarDismissed!=='boolean')s.installBarDismissed=false;
+  s.settings=Object.assign(blank().settings, saved.settings||{});
+  ['checkins','doses','labs','customfoods','reintros'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[];});
+  ['fat','foodmarks','shopping','plan','water','chips','rescue'].forEach(k=>{if(!s[k]||typeof s[k]!=='object')s[k]={};});
+  if(typeof s.lastBackup!=='string')s.lastBackup='';
+  if(!Array.isArray(s.weights))s.weights=[];
+  /* date sanitation: legacy or corrupt records must never blank the app */
+  const okDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(new Date(x+'T00:00').getTime());
+  const normDate=x=>{if(typeof x!=='string')return null;const t=x.slice(0,10);return okDate(t)?t:null;};
+  const cleanRows=arr=>arr.filter(r2=>r2&&typeof r2==='object').map(r2=>{r2.date=normDate(r2.date);return r2;}).filter(r2=>r2.date);
+  s.checkins=cleanRows(s.checkins); s.doses=cleanRows(s.doses); s.labs=cleanRows(s.labs);
+  s.weights=cleanRows(s.weights).filter(x=>Number(x.kg)>20&&Number(x.kg)<400);
+  if(s.lastBite){const t=new Date(s.lastBite);if(isNaN(t.getTime())||Date.now()-t.getTime()>36e5*20)s.lastBite=null;}
+  if(typeof s.bedtime!=='string'||!/^\d{2}:\d{2}$/.test(s.bedtime))s.bedtime='22:30';
+  if(s.attack){const t=new Date(s.attack.started);if(!s.attack.started||isNaN(t.getTime())||Date.now()-t.getTime()>36e5*24)s.attack=null;}
+  s.reintros=s.reintros.filter(x=>x&&typeof x==='object'&&x.food).map(t=>{t.started=normDate(t.started);t.ended=normDate(t.ended);return t;}).filter(t=>t.started);
+  if(s.reintro){if(typeof s.reintro!=='object'||!s.reintro.food)s.reintro=null;else{s.reintro.started=normDate(s.reintro.started);if(!s.reintro.started)s.reintro=null;}}
+  s.profile.surgery=normDate(s.profile.surgery)||'';
+  s.customfoods=s.customfoods.filter(x=>typeof x==='string');
+  if(!(s.profile.budget>0))s.profile.budget=5;
+  return s;
+}catch(e){return blank();}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+let state=load();
+function localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+const today=()=>localISO(new Date());
+const fmt=d=>{try{const x=new Date(String(d).slice(0,10)+'T00:00');if(isNaN(x))return d;return x.toLocaleDateString(undefined,{day:'numeric',month:'short'});}catch(e){return d;}};
+function daysBetween(a,b){const r=Math.round((new Date(String(b).slice(0,10)+'T00:00')-new Date(String(a).slice(0,10)+'T00:00'))/86400000);return isNaN(r)?0:r;}
+function isoAgo(n){const d=new Date();d.setDate(d.getDate()-n);return localISO(d);}
+
+/* ---------------- nav ---------------- */
+let cur='home';
+function go(s){cur=s;
+  document.querySelectorAll('.screen').forEach(e=>e.classList.remove('active'));
+  document.getElementById('s-'+s).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.s===s;t.classList.toggle('on',on);t.setAttribute('aria-current',on?'page':'false');});
+  window.scrollTo(0,0);render();
+}
+/* keyboard & screen-reader pass: every tappable span/div becomes a real button for AT */
+function a11yPass(root){
+  try{
+    (root||document).querySelectorAll('.pill[onclick],.sev span[onclick],.qi[onclick],.foodrow[onclick],svg [onclick]').forEach(el=>{
+      if(!el.hasAttribute('role'))el.setAttribute('role','button');
+      if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','0');
+      if(el.classList.contains('pill')||el.parentElement&&el.parentElement.classList.contains('sev'))el.setAttribute('aria-pressed',el.classList.contains('on')?'true':'false');
+    });
+    (root||document).querySelectorAll('.sev').forEach(g=>{const lab=g.previousElementSibling;if(lab&&!g.hasAttribute('aria-label'))g.setAttribute('role','group'),g.setAttribute('aria-label',lab.textContent);});
+  }catch(e){}
+}
+try{new MutationObserver(()=>a11yPass(document)).observe(document.body,{childList:true,subtree:true});}catch(e){}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute('onclick')||t.tagName==='BUTTON'||t.tagName==='A'||t.tagName==='INPUT'||t.tagName==='TEXTAREA')return;
+  e.preventDefault();t.click();
+});
+function render(){
+  try{updateInstallBar();}catch(e){}
+  try{({home:renderHome,daily:renderDaily,food:renderFood,care:renderCare,summary:renderSummary,profile:renderProfile})[cur]();a11yPass(document.getElementById('s-'+cur));}
+  catch(e){try{console.error(e);}catch(_){}
+    const el=document.getElementById('s-'+cur);
+    if(el)el.innerHTML='<div class="card"><h2>Something went wrong showing this screen</h2><div class="csub">Your data is safe on this device. Please screenshot this message and send it to me so I can fix it.</div><div style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#8F2F29;white-space:pre-wrap;word-break:break-word">'+String(e&&(e.message||e)).replace(/</g,'&lt;')+'</div></div>';}
+}
+function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function cleanName(x){return String(x||'').replace(/[<>"&]/g,'').trim().slice(0,60);}
+function safeCard(fn){try{return fn()||'';}catch(e){try{console.error(fn&&fn.name,e);}catch(_){}return '';}}
+function toast(msg){let t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2400);}
+function closeModal(){document.getElementById('modalbg').classList.remove('on');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('modalbg').classList.contains('on'))closeModal();});
+function openModal(html){const m=document.getElementById('modal');m.innerHTML=html;document.getElementById('modalbg').classList.add('on');a11yPass(m);
+  try{m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');const f=m.querySelector('button,[tabindex="0"],input,select,textarea');if(f)f.focus();}catch(e){}}
+
+/* ---------------- helpers ---------------- */
+const last=a=>a.length?a[a.length-1]:null;
+function burden(c){if(!c||!c.sev)return null;const v=Object.values(c.sev).map(Number).filter(n=>!isNaN(n));return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*25):0;}
+function isAttack(c){if(!c||!c.sev)return false;const v=Object.values(c.sev).map(Number).filter(n=>!isNaN(n));return v.some(n=>n>=3)||v.filter(n=>n>=2).length>=2;}
+function calmDays(){
+  const at=state.checkins.filter(isAttack).map(c=>c.date).sort();
+  if(!at.length){const f=state.checkins[0];return (f&&f.date)?daysBetween(f.date,today()):null;}
+  return daysBetween(at[at.length-1],today());
+}
+function attacks30(){return state.checkins.filter(c=>isAttack(c)&&daysBetween(c.date,today())<=30).length;}
+function fatToday(){return Number(state.fat[today()])||0;}
+function addFat(g){state.fat[today()]=Math.max(0,fatToday()+g);save();render();}
+function logChip(name,g){
+  const t=today();if(!state.chips[t]||typeof state.chips[t]!=='object')state.chips[t]={};
+  state.chips[t][name]=(Number(state.chips[t][name])||0)+1;
+  addFat(g);
+}
+function chipsToday(){const c=state.chips[today()]||{};return Object.keys(c).filter(k=>c[k]>0);}
+function unlogChip(name,g){
+  const t=today();const c=state.chips[t];if(!c||!c[name])return;
+  c[name]=c[name]-1;if(c[name]<=0)delete c[name];
+  addFat(-g);
+}
+function chipCounts(days){
+  const out={};
+  Object.keys(state.chips||{}).forEach(d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||daysBetween(d,today())>days)return;
+    const c=state.chips[d]||{};Object.keys(c).forEach(k=>{out[k]=(out[k]||0)+1;});});
+  return Object.entries(out).sort((a,b)=>b[1]-a[1]);
+}
+function rescueToday(){return Number(state.rescue[today()])||0;}
+function addRescue(n){state.rescue[today()]=Math.max(0,rescueToday()+n);save();render();if(n>0)toast('Antacid logged');}
+function rescue30(){return Object.keys(state.rescue||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&daysBetween(d,today())<=30).reduce((a,d)=>a+(Number(state.rescue[d])||0),0);}
+function takenToday(){return state.doses.find(x=>x&&x.date===today()&&x.taken);}
+function toggleTaken(){
+  const t=today();let rec=state.doses.find(x=>x&&x.date===t);
+  if(rec)rec.taken=!rec.taken;else state.doses.push({date:t,taken:true});
+  save();
+}
+function doseStreak(){let s=0;for(let i=0;i<90;i++){const key=isoAgo(i);const rec=state.doses.find(x=>x&&x.date===key);if(rec&&rec.taken)s++;else break;}return s;}
+function noDailyMeds(){return state.profile.med==='None / as-needed only'||!state.profile.med;}
+function medName(p){return (p.med==='Other (please specify)'&&p.medOther)?p.medOther:(p.med||'');}
+function recoveryDay(){const p=state.profile;if(!p.surgery)return null;const d=daysBetween(p.surgery,today());return d>=0?d:null;}
+function surgeryIn(){const p=state.profile;if(!p.surgery)return null;const d=daysBetween(today(),p.surgery);return d>0?d:null;}
+function postOp(){return false;}
+function heatStrip(){
+  const cells=[];
+  for(let i=13;i>=0;i--){
+    const iso=isoAgo(i);const c=state.checkins.find(x=>x&&x.date===iso);
+    let bg='rgba(255,255,255,.16)';let title='no check-in';
+    if(c){const bb=burden(c);
+      bg=isAttack(c)?'#E86A5E':bb>=50?'#E9A94E':bb>=25?'#B8CDA0':'#6FBF92';
+      title=(bb==null?'?':bb)+'/100'+(isAttack(c)?' attack':'');}
+    cells.push('<div title="'+iso+': '+title+'" style="flex:1;height:26px;border-radius:7px;background:'+bg+';opacity:'+(c?1:.55)+';box-shadow:inset 0 1px 0 rgba(255,255,255,.25)"></div>');
+  }
+  return '<div style="display:flex;gap:4px">'+cells.join('')+'</div><div style="display:flex;justify-content:space-between;margin-top:7px" class="glabel"><span>2 weeks ago</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#6FBF92;vertical-align:middle"></i> calm \u00b7 <i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#E9A94E;vertical-align:middle"></i> grumbly \u00b7 <i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#E86A5E;vertical-align:middle"></i> rough</span><span>today</span></div>';
+}
+function allFoodNames(){const out=[];FOODLIST.forEach(g=>g[1].forEach(it=>out.push(it[0])));return out.concat(state.customfoods||[]);}
+
+/* pattern finder: which tagged foods line up with attack days (same day or day before) */
+function patternFinder(){
+  const cs=state.checkins.filter(c=>c&&c.date);
+  const atDays=cs.filter(isAttack);
+  if(atDays.length<3||cs.length<8)return null;
+  const lag=lprProfile()?2:1;
+  const near=(tagDate,cd)=>{const d=daysBetween(tagDate,cd);return d>=0&&d<=lag;};
+  const rows=[];
+  const sources=FOODTAGS.filter(f=>f.k!=='lowacid').map(f=>[f,'foods']).concat(TRIGGERS.map(t=>[t,'triggers']));
+  /* quick-add chips count as tags on the day they were logged */
+  const chipNames=chipCounts(3650).filter(x=>x[1]>=2).map(x=>x[0]).filter(n=>!CHIPMAP[n]);
+  chipNames.forEach(n=>{if(!sources.some(([f])=>f.label===n))sources.push([{k:n,e:'\uD83C\uDF7D\uFE0F',label:n,chip:true},'chip']);});
+  const chipHit=(date,key)=>{const c=state.chips[date];if(!c)return false;return Object.keys(c).some(n=>c[n]>0&&(n===key||CHIPMAP[n]===key));};
+  sources.forEach(([f,list])=>{
+    const tagged=list==='chip'?cs.filter(c=>chipHit(c.date,f.k)):cs.filter(c=>(c[list]||[]).includes(f.k)||chipHit(c.date,f.k));
+    if(tagged.length<3)return;
+    const hit=tagged.filter(t=>atDays.some(a=>near(t.date,a.date))).length;
+    const rate=hit/tagged.length;
+    const baseRate=atDays.length/cs.length;
+    rows.push({label:f.label,e:f.e,n:tagged.length,rate,lift:baseRate>0?rate/baseRate:0});
+  });
+  if(!rows.length)return null;
+  rows.sort((a,b)=>(b.rate-a.rate)||(b.n-a.n));
+  return {suspects:rows.filter(r=>r.rate>=0.5&&r.lift>=1.3).slice(0,3),
+          safest:rows.filter(r=>r.rate<=0.25).slice(-3).reverse(),
+          base:Math.round(atDays.length/cs.length*100),lag};
+}
+function lprProfile(){const s=state.profile.situation||'';return /silent|LPR|both/i.test(s);}
+/* symptom clusters for the doctor summary */
+const LPR_KEYS=SYMPTOMS.filter(x=>x.lpr).map(x=>x.k), GERD_KEYS=SYMPTOMS.filter(x=>!x.lpr).map(x=>x.k);
+function clusterDay(c,keys){if(!c||!c.sev)return false;return keys.some(k=>(Number(c.sev[k])||0)>=2);}
+
+/* ---------------- install bar, guide & disclaimer ---------------- */
+function isStandalone(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;}
+function updateInstallBar(){
+  try{
+    const el=document.getElementById('installbar');if(!el)return;
+    const show=location.protocol!=='file:'&&!isStandalone()&&!state.installBarDismissed;
+    el.style.display=show?'block':'none';
+  }catch(e){}
+}
+function dismissInstallBar(){state.installBarDismissed=true;save();updateInstallBar();}
+function openGuide(){
+  const ua=navigator.userAgent||'';
+  const iOS=/iphone|ipad|ipod/i.test(ua);
+  const isFile=location.protocol==='file:';
+  openModal(
+   '<h2>Install RefluxMate as an app</h2><div class="csub">Full screen, works offline, one tap from your home screen</div>'
+   +(isFile?'<div class="redflag" style="margin-bottom:12px"><b>You are looking at a downloaded copy right now.</b> Phones and computers cannot install a saved file as an app, and it may not keep your data between visits. Open the real address below first, then follow the steps.</div>':'')
+   +'<div class="good-note" style="margin-bottom:12px"><b>Your RefluxMate address:</b><br><a href="'+APP_URL+'" style="color:var(--pine);font-weight:800;word-break:break-all">'+APP_URL+'</a><br><span class="muted" style="font-size:12.5px">Open this link directly in Safari, Chrome or Edge. Do not download it \u2014 RefluxMate is a web app, not a file to save.</span></div>'
+   +'<div class="glabel" style="margin:12px 0 4px">'+(iOS?'iPhone or iPad (Safari only)':'Which device?')+'</div>'
+   +(iOS?'<div style="font-size:14px;line-height:1.7">1. Make sure you are in <b>Safari</b> (this does not work in Chrome on iPhone).<br>2. Tap the <b>Share</b> button: the square with an arrow pointing up.<br>3. Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</div>':'')
+   +(!iOS?'<div style="font-size:14px;line-height:1.7"><b>Android (Chrome):</b> tap the three-dot menu, then <b>Install app</b> or <b>Add to Home screen</b>. Or use the Install card on the Home tab if you see one.<br><b>iPhone / iPad:</b> in Safari, tap <b>Share</b> \u2192 <b>Add to Home Screen</b>.<br><b>Windows / Mac (Chrome or Edge):</b> click the small install icon at the right of the address bar, then <b>Install</b>.<br><b>Mac (Safari):</b> <b>Share</b> \u2192 <b>Add to Dock</b>.<br><b>Samsung Internet:</b> menu \u2192 <b>Add page to</b> \u2192 <b>Home screen</b>.<br><span class="muted">Firefox cannot install web apps; bookmark the link instead.</span></div>':'')
+   +'<div class="glabel" style="margin:16px 0 4px">Your data</div>'
+   +'<div style="font-size:14px;line-height:1.65">Everything you log stays in your browser on this device only. Clearing browser data or deleting the app icon erases it, so use <b>Back up my data</b> in the settings cog now and then. It saves a small file you can restore on any device.</div>'
+   +'<div class="glabel" style="margin:16px 0 4px">Trouble?</div>'
+   +'<div style="font-size:14px;line-height:1.65">Check the address bar starts with <b>https://</b>, not <b>file://</b>. If RefluxMate ever shows a message bar, a screenshot of it is all I need to fix things fast. Message me on Etsy any time.</div>'
+   +'<div class="redflag" style="margin-top:16px"><b>RefluxMate is not medical advice.</b> It is a private educational and organisational tool for people with acid reflux, GERD/GORD, heartburn or silent reflux (LPR). It is not a medical device, not a diagnosis, and not a substitute for your doctor, ENT specialist or dietitian. Food tiers, trigger scores, meal ideas and the 14-day reset are general guidance in line with mainstream NHS advice; triggers vary a lot between people, and your own care team\u2019s advice always comes first. Never stop or change prescribed medicine (including PPIs) without talking to your doctor.<br><br><b>Some symptoms need a doctor promptly, not an app:</b> difficulty or pain swallowing, unexplained weight loss, vomiting blood or black stools, persistent vomiting, or new symptoms after 55. <b>Chest pain that spreads to the arm, neck or jaw, or comes with breathlessness, sweating or faintness, can be a heart attack: call 999</b> (or your local emergency number).<br><br><span style="font-size:12px">By using RefluxMate you accept it is provided as an information and tracking aid only, that you remain responsible for decisions about your own health, and that the author cannot accept liability for actions taken based on its content.</span></div>'
+   +'<button class="btn btn-primary btn-block" style="margin-top:14px" onclick="closeModal()">Got it</button>'
+  );
+}
+/* ---------------- attack mode (live timer) ---------------- */
+function startAttack(){
+  if(state.attack){go('home');return;}
+  state.attack={started:new Date().toISOString()};save();go('home');
+  toast('Timer running. Stay upright, sip water.');
+}
+function attackElapsedMins(){
+  if(!state.attack)return 0;
+  const t=new Date(state.attack.started);if(isNaN(t))return 0;
+  return Math.max(0,Math.round((Date.now()-t.getTime())/60000));
+}
+function durFromMins(m){return m<15?DURS[0]:m<60?DURS[1]:m<180?DURS[2]:DURS[3];}
+function endAttack(){
+  const m=attackElapsedMins();const dur=durFromMins(m);
+  state.attack=null;save();
+  if(_attackTick){clearInterval(_attackTick);_attackTick=null;}
+  draft=null;ensureDraft();
+  if((draft.sev.heartburn||0)<2)draft.sev.heartburn=2;
+  draft.dur=dur;
+  const hr=new Date().getHours();
+  if(hr>=21||hr<5){if(!draft.triggers.includes('late'))draft.triggers.push('late');}
+  save();
+  _episodeFoods(m);
+}
+function _episodeFoods(m){
+  const sel=k=>draft.foods.includes(k);
+  const body='<h2>What went in over the last few hours?</h2><div class="csub">The best clue the pattern finder can get. Tap anything that applies, then finish your check-in.</div>'
+   +'<div class="pill-row">'+FOODTAGS.filter(f=>f.k!=='lowacid').map(f=>'<span class="pill'+(sel(f.k)?' on':'')+'" onclick="togTag(\'foods\',\''+f.k+'\');_episodeFoods('+m+')">'+f.e+' '+f.label+'</span>').join('')+'</div>'
+   +'<div class="glabel" style="margin:12px 0 6px">Habits</div><div class="pill-row">'+TRIGGERS.map(f=>'<span class="pill'+(draft.triggers.includes(f.k)?' on':'')+'" onclick="togTag(\'triggers\',\''+f.k+'\');_episodeFoods('+m+')">'+f.e+' '+f.label+'</span>').join('')+'</div>'
+   +'<button class="btn btn-primary btn-block" style="margin-top:14px" onclick="closeModal();go(\'daily\');toast(\'Logged '+(m<60?m+' min':Math.round(m/60*10)/10+' h')+' \u2014 finish your check-in\')">Continue to check-in</button>';
+  openModal(body);
+}
+function cancelAttack(){state.attack=null;save();if(_attackTick){clearInterval(_attackTick);_attackTick=null;}render();}
+let _attackTick=null;
+function attackCard(){
+  if(!state.attack){
+    if(_attackTick){clearInterval(_attackTick);_attackTick=null;}
+    return '';
+  }
+  if(!_attackTick){_attackTick=setInterval(()=>{if(cur==='home'&&state.attack){try{render();}catch(e){}}},30000);}
+  const m=attackElapsedMins();
+  const hrs=Math.floor(m/60),mins=m%60;
+  const long=m>=120;
+  return '<div class="card" style="border:2px solid '+(long?'var(--clay)':'var(--amber)')+'">'
+   +'<h2>\uD83D\uDD25 Reflux episode in progress</h2>'
+   +'<div style="font-family:Georgia,serif;font-size:44px;font-weight:700;margin:6px 0">'+(hrs?hrs+'h ':'')+mins+'m</div>'
+   +'<div style="font-size:14px;line-height:1.65">While it passes: stay upright, sip still water, loosen your waistband, and take an alginate or antacid if you use one. Chewing (non-mint) gum can help. Do not lie down flat.</div>'
+   +(long?'<div class="redflag" style="margin-top:12px"><b>Chest pain that lasts, spreads to the arm or jaw, or comes with breathlessness or sweating can be your heart, not reflux.</b> If in any doubt, call 999. Otherwise, if this has gone on for hours or you cannot swallow or keep fluids down, ring 111 today.</div>':'<div class="muted" style="font-size:12.5px;margin-top:8px">Chest pain that spreads to your arm or jaw, or comes with breathlessness or sweating, can be your heart: call 999. Reflux pain is usually burning and eases when upright.</div>')
+   +'<div class="row wrap" style="margin-top:14px"><button class="btn btn-primary btn-sm" onclick="endAttack()">It has passed \u00b7 log it</button><button class="btn btn-ghost btn-sm" onclick="cancelAttack()">Discard timer</button></div>'
+   +'</div>';
+}
+/* ---------------- last-bite / kitchen-closed timer ---------------- */
+function logLastBite(){state.lastBite=new Date().toISOString();save();render();toast('Last bite logged. Kitchen is closed.');}
+function clearLastBite(){state.lastBite=null;save();render();}
+function bedtimeToday(){
+  const [h,m]=(state.bedtime||'22:30').split(':').map(Number);
+  const d=new Date();d.setHours(h,m,0,0);
+  if(d.getTime()<Date.now()-6*36e5)d.setDate(d.getDate()+1);
+  return d;
+}
+function lastBiteCard(){
+  const bt=bedtimeToday();
+  const safeBy=new Date(bt.getTime()-3*36e5);
+  const fmtT=d=>d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  if(!state.lastBite){
+    const minsToSafe=Math.round((safeBy.getTime()-Date.now())/60000);
+    return '<div class="card" style="padding:16px 18px;border:1.5px dashed var(--line)">'
+     +'<div style="display:flex;align-items:center;gap:14px"><div style="font-size:24px;width:52px;text-align:center;flex:none">\uD83C\uDF7D\uFE0F</div>'
+     +'<div style="flex:1"><div style="font-weight:800;font-size:15px">Kitchen closes at '+fmtT(safeBy)+'</div>'
+     +'<div class="muted" style="font-size:12.5px">'+(minsToSafe>0?('Finish eating within '+(minsToSafe>=60?Math.floor(minsToSafe/60)+'h '+(minsToSafe%60)+'m':minsToSafe+' min')+' to leave 3 hours before your '+fmtT(bt)+' bedtime.'):'Past your kitchen-closes time. If you eat now, keep it tiny and stay upright.')+'</div></div>'
+     +'<button class="btn btn-primary btn-sm" onclick="logLastBite()">Last bite</button></div></div>';
+  }
+  const lb=new Date(state.lastBite);const mins=Math.max(0,Math.round((Date.now()-lb.getTime())/60000));
+  const clearAt=new Date(lb.getTime()+3*36e5);
+  const untilClear=Math.round((clearAt.getTime()-Date.now())/60000);
+  const ok=untilClear<=0;
+  const pct=Math.min(100,Math.round(mins/180*100));
+  return '<div class="card" style="padding:16px 18px;border:1.5px solid '+(ok?'var(--good)':'var(--amber)')+'">'
+   +'<div style="display:flex;align-items:center;gap:14px"><div style="font-size:24px;width:52px;text-align:center;flex:none">'+(ok?'\u2705':'\u23F3')+'</div>'
+   +'<div style="flex:1"><div style="font-weight:800;font-size:15px">'+(ok?'Safe to lie down':'Stay upright for '+(untilClear>=60?Math.floor(untilClear/60)+'h '+(untilClear%60)+'m':untilClear+' min'))+'</div>'
+   +'<div class="muted" style="font-size:12.5px">Last bite '+fmtT(lb)+' \u00b7 '+(ok?'the 3-hour window has passed. Left side to sleep.':'clear to lie down from '+fmtT(clearAt)+'. Sit, walk, potter.')+'</div>'
+   +'<div style="height:6px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+(ok?'var(--good)':'var(--amber)')+';transition:.4s"></div></div></div>'
+   +'<button class="btn btn-ghost btn-sm" onclick="clearLastBite()">Reset</button></div></div>';
+}
+let _biteTick=null;
+(function(){try{_biteTick=setInterval(()=>{if(cur==='home'&&state.lastBite){try{render();}catch(e){}}},60000);}catch(e){}})();
+/* ---------------- water ---------------- */
+function waterToday(){return Number(state.water[today()])||0;}
+function addWater(n){state.water[today()]=Math.max(0,waterToday()+n);save();render();}
+/* ---------------- weight pace ---------------- */
+function logWeight(){
+  const el=document.getElementById('wtin');const v=Number(el&&el.value);
+  if(!(v>20&&v<400)){toast('Enter a weight in kg');return;}
+  const t=today();const ex=state.weights.find(x=>x&&x.date===t);
+  if(ex)ex.kg=v;else state.weights.push({date:t,kg:v});
+  state.weights.sort((a,b)=>a.date<b.date?-1:1);
+  save();renderCare();toast('Weight logged');
+}
+function weightPace(){
+  const ws=state.weights.filter(x=>x&&x.date&&Number(x.kg)>0);
+  if(ws.length<2)return null;
+  const lastW=ws[ws.length-1];
+  let ref=null;
+  for(let i=ws.length-2;i>=0;i--){const gap=daysBetween(ws[i].date,lastW.date);if(gap>=5){ref=ws[i];break;}}
+  if(!ref)ref=ws[0];
+  const gap=Math.max(1,daysBetween(ref.date,lastW.date));
+  const perWeek=(ref.kg-lastW.kg)/gap*7;
+  return {perWeek:Math.round(perWeek*10)/10,latest:lastW.kg,n:ws.length};
+}
+function weightCard(){
+  const p=weightPace();const ws=state.weights;
+  return '<div class="card"><h2>Weight, at a steady pace</h2><div class="csub">Weight around the middle presses on the stomach and worsens reflux; steady loss often helps. RefluxMate watches the pace as well as the number.</div>'
+   +(p?'<div style="font-size:14px;line-height:1.6;margin-bottom:8px">Latest: <b>'+p.latest+' kg</b> \u00b7 recent pace: <b>'+(p.perWeek>0?p.perWeek+' kg/week down':p.perWeek<0?Math.abs(p.perWeek)+' kg/week up':'steady')+'</b></div>'
+     +(p.perWeek>1?'<div class="redflag" style="margin-bottom:10px"><b>That pace is faster than usually advised.</b> Rapid loss is hard to sustain and can leave you unwell. Around 0.5\u20131 kg a week is the sweet spot: worth a word with your GP or dietitian.</div>'
+      :p.perWeek>0?'<div class="good-note" style="margin-bottom:10px">Nicely inside the steady zone (up to about 1 kg a week). Steady on.</div>':'')
+     :'<div class="muted" style="font-size:13.5px;margin-bottom:8px">Log a weight every week or so and the pace check appears here.</div>')
+   +'<div class="row"><div class="col field" style="margin:0"><input type="number" id="wtin" step="0.1" min="20" max="400" placeholder="kg" value=""/></div><button class="btn btn-primary btn-sm" style="flex:none" onclick="logWeight()">Log weight</button></div>'
+   +(ws.length?'<div class="muted" style="font-size:12px;margin-top:8px">'+ws.slice(-6).map(x=>fmt(x.date)+': '+x.kg).join(' \u00b7 ')+'</div>':'')
+   +'</div>';
+}
+/* ---------------- 14-day reset (profile.surgery holds the start date for legacy reasons) ---------------- */
+const RECOV=[
+ 'Day 1: pick your bedtime, count back three hours, and that is your kitchen-closes time. Write it on the fridge.',
+ 'Raise the head of the bed today: blocks under the legs or a wedge pillow. Extra pillows do not count.',
+ 'Halve your coffee. If you have two, have one. Swap the second for ginger tea.',
+ 'Smaller portions at every meal, eaten slowly. Put the fork down between bites.',
+ 'Cut alcohol this week entirely if you can. Notice how the nights feel by day 7.',
+ 'Left side to sleep. Tape a note to the headboard if you have to.',
+ 'One week in. Check your symptom burden on Home. Most people see night symptoms ease first.',
+ 'Swap tomato-based dinners for the herb-based ones in Recipes for a week and watch the pattern finder.',
+ 'Loosen the waistband: belts, tight jeans, shapewear. Especially after meals.',
+ 'After dinner, a 10-minute walk instead of the sofa. Upright beats horizontal.',
+ 'Test one \u201ccareful\u201d food this week with the reintroduction tool, one at a time.',
+ 'If you take a PPI: take it 30\u201360 minutes before breakfast, not with it, for maximum effect.',
+ 'Note whether ibuprofen, aspirin or other tablets line up with bad days.',
+ 'Two weeks. Compare this fortnight to the last on Home. Keep the habits that helped and bring back one thing you missed, gently.',
+];
+function resetCompare(){
+  const st=state.profile.surgery;if(!st)return '';
+  const before=state.checkins.filter(c=>c&&c.date&&c.date<st&&daysBetween(c.date,st)<=14);
+  const during=state.checkins.filter(c=>c&&c.date&&c.date>=st&&daysBetween(st,c.date)<14);
+  if(before.length<3||during.length<3)return '<div class="muted" style="font-size:12.5px;margin-top:8px">You have finished the fortnight. With a few more check-ins from before and during, a before-and-after comparison appears here.</div>';
+  const stat=arr=>({rough:arr.filter(isAttack).length,nights:arr.filter(c=>(c.sev&&(c.sev.night||0)>=2)).length,burden:Math.round(arr.map(burden).filter(x=>x!=null).reduce((a,b)=>a+b,0)/Math.max(1,arr.filter(c=>burden(c)!=null).length))});
+  const b=stat(before),d=stat(during);
+  const row=(l,x,y,inv)=>'<div style="display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+l+'</span><span><b>'+x+'</b> \u2192 <b style="color:'+(y<x?'var(--good)':y>x?'var(--clay)':'var(--soft)')+'">'+y+'</b></span></div>';
+  return '<div style="margin-top:12px"><div class="glabel">Before the reset \u2192 during it</div>'
+   +row('Rough days',b.rough,d.rough)+row('Nights woken',b.nights,d.nights)+row('Average burden /100',b.burden,d.burden)
+   +'<div class="muted" style="font-size:12.5px;margin-top:8px">'+(d.rough<b.rough||d.nights<b.nights?'Something in there worked. Keep those habits and add back one thing you missed, gently.':'No clear change yet. That is useful too: it points away from lifestyle alone, and towards a conversation with your GP.')+'</div></div>';
+}
+function startReset(){state.profile.surgery=today();save();renderCare();toast('14-day reset started');}
+function recovCard(){
+  const rd=recoveryDay();
+  if(rd==null){
+    return '<div class="card"><h2>The 14-day reflux reset</h2><div class="csub">One small habit change a day for a fortnight: bedtime window, bed height, coffee, portions, sleeping side, and more. Most people notice nights improve first.</div><button class="btn btn-primary btn-sm" onclick="startReset()">Start the 14-day reset</button></div>';
+  }
+  if(rd>20)return '';
+  const idx=Math.min(Math.max(rd,0),13);
+  return '<div class="card" style="border:1.5px solid var(--leaf)"><h2>14-day reset \u00b7 day '+(rd+1)+'</h2>'
+   +'<div class="csub">One habit at a time. Keep the earlier ones going.</div>'
+   +'<div style="font-size:14.5px;line-height:1.65">'+RECOV[idx]+'</div>'
+   +(rd>13?safeCard(resetCompare):'')
+   +'<div class="disc">General lifestyle guidance in line with mainstream NHS advice. It complements, never replaces, your own doctor\u2019s plan.</div></div>';
+}
+/* ---------------- reminders ---------------- */
+function toggleNotify(){
+  const r=state.reminders;
+  if(r.notify){r.notify=false;save();renderCare();return;}
+  if(!('Notification' in window)){toast('This browser cannot show notifications');return;}
+  Notification.requestPermission().then(p=>{
+    if(p==='granted'){r.notify=true;toast('Reminders on. They appear while RefluxMate is open.');}
+    else toast('Notifications were not allowed');
+    save();renderCare();maybeNotify();
+  }).catch(()=>{});
+}
+function maybeNotify(){
+  try{
+    const r=state.reminders;
+    if(!r.notify||!('Notification' in window)||Notification.permission!=='granted')return;
+    if(noDailyMeds()||takenToday())return;
+    if(r.lastNotifyDate===today())return;
+    const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    if(hm>=(r.doseTime||'08:00')){
+      new Notification('RefluxMate: meds time',{body:'Tap to log today\u2019s dose and keep the streak going.'});
+      r.lastNotifyDate=today();save();
+    }
+  }catch(e){}
+}
+/* ---------------- past check-ins ---------------- */
+function historyCard(){
+  const cs=state.checkins.filter(c=>c&&c.date).slice(-30).reverse();
+  if(!cs.length)return '';
+  return '<div class="card"><h2>Past check-ins</h2><div class="csub">Tap one to view or edit it</div>'
+   +cs.map(c=>'<div class="foodrow" style="cursor:pointer" onclick="setDraftDate(\''+c.date+'\');window.scrollTo(0,0)"><div style="flex:1"><div class="fname">'+fmt(c.date)+(isAttack(c)?' \uD83D\uDD25':'')+'</div><div class="fnote">'+(burden(c)!=null?('burden '+burden(c)+'/100'):'')+(c.dur?' \u00b7 '+c.dur:'')+'</div></div><span style="color:var(--soft)">\u203a</span></div>').join('')
+   +'</div>';
+}
+/* ---------------- tips, insights & charts ---------------- */
+const TIPS=[
+ 'The single most effective habit: finish eating three hours before you lie down. Everything else is a bonus.',
+ 'Raise the head of your bed by 15\u201320 cm (blocks under the legs or a wedge pillow). Extra pillows alone bend you at the waist and make it worse.',
+ 'Sleeping on your left side keeps the stomach below the valve. Right side and flat on your back are the worst positions.',
+ 'Smaller, more frequent meals beat three big ones. A full stomach pushes acid up.',
+ 'Fat, chocolate, mint, coffee and alcohol do not just irritate: they relax the valve at the top of your stomach.',
+ 'Tight waistbands, belts and shapewear squeeze the stomach. Loosen up, especially after eating.',
+ 'Chewing (non-mint) gum for 20 minutes after a meal boosts saliva, which neutralises acid.',
+ 'For silent reflux (LPR), throat and voice symptoms can lag food by hours or even a day. That is why the pattern finder counts the day before, too.',
+ 'Weight around the middle presses on the stomach. Even modest weight loss often reduces reflux noticeably.',
+ 'Ibuprofen and aspirin irritate the stomach lining. Paracetamol is gentler if you need pain relief.',
+ 'Stopping a PPI suddenly can cause rebound acid. If you want to come off, ask your GP about tapering slowly.',
+ 'Difficulty swallowing, unexplained weight loss, vomiting blood or black stools need a doctor promptly, not an app.',
+ 'Alginate medicines (like Gaviscon) work best after meals and at bedtime, when they form a raft on top of the stomach contents.',
+ 'Reflux and anxiety feed each other. A short walk after dinner helps both.',
+];
+function tipsCard(){
+  const i=Math.floor(Date.now()/86400000)%TIPS.length;
+  return '<div class="good-note" style="margin-bottom:16px"><b>\uD83C\uDF43 Daily tip.</b> '+TIPS[i]+'</div>';
+}
+function fatBars(){
+  const b=state.profile.budget||5;const days=[];
+  for(let i=13;i>=0;i--){const d=isoAgo(i);days.push({d,g:Number(state.fat[d])||0});}
+  if(!days.some(x=>x.g>0))return '';
+  const max=Math.max(b,...days.map(x=>x.g));
+  return '<div class="glabel" style="margin-top:14px">Trigger points vs your allowance of '+b+', last 14 days</div>'
+   +'<div class="bars" style="position:relative"><div style="position:absolute;left:0;right:0;bottom:'+Math.round(b/max*70)+'px;border-top:1.5px dashed var(--amber)"></div>'
+   +days.map(x=>'<div class="bar" title="'+x.d+': '+x.g+' pts" style="height:'+(x.g?Math.max(5,Math.round(x.g/max*70)):3)+'px;background:'+(x.g===0?'var(--line)':x.g<=b?'var(--leaf)':'var(--clay)')+'"></div>').join('')
+   +'</div><div class="legend"><span>2 weeks ago</span><span>dashed line = allowance</span><span>today</span></div>';
+}
+function burdenBars(){
+  const cs=state.checkins.filter(c=>c&&c.date&&burden(c)!=null);
+  if(cs.length<4)return '';
+  const byWeek={};
+  cs.forEach(c=>{const d=new Date(c.date+'T00:00');if(isNaN(d))return;const off=(d.getDay()+6)%7;d.setDate(d.getDate()-off);const k=localISO(d);(byWeek[k]=byWeek[k]||[]).push(burden(c));});
+  const weeks=Object.keys(byWeek).sort().slice(-10).map(k=>({k,m:Math.round(byWeek[k].reduce((a,x)=>a+x,0)/byWeek[k].length)}));
+  if(weeks.length<2)return '';
+  const max=Math.max(...weeks.map(w=>w.m),1);
+  return '<div class="glabel" style="margin-top:16px">Weekly symptom burden</div>'
+   +'<div class="bars">'+weeks.map(w=>'<div class="bar" title="week of '+fmt(w.k)+': '+w.m+'/100" style="height:'+Math.max(6,Math.round(w.m/max*70))+'px;background:var(--amber)"></div>').join('')+'</div>'
+   +'<div class="legend"><span>'+fmt(weeks[0].k)+'</span><span>weekly average /100</span><span>'+fmt(weeks[weeks.length-1].k)+'</span></div>';
+}
+function fatInsight(){
+  const cs=state.checkins.filter(c=>c&&c.date);
+  const at=cs.filter(isAttack);
+  const fatFor=d0=>{const g1=Number(state.fat[d0])||0;const g2=Number(state.fat[isoDayBefore(d0)])||0;const vals=[g1,g2].filter(g=>g>0);return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;};
+  const av=at.map(c=>fatFor(c.date)).filter(x=>x!=null);
+  const cv=cs.filter(c=>!isAttack(c)).map(c=>Number(state.fat[c.date])||0).filter(g=>g>0);
+  if(av.length<2||cv.length<3)return '';
+  const am=Math.round(av.reduce((a,b)=>a+b,0)/av.length);
+  const cm=Math.round(cv.reduce((a,b)=>a+b,0)/cv.length);
+  if(am<=cm)return '<div style="font-size:13.5px;margin-top:14px;line-height:1.55"><b>Interesting:</b> your logged triggers around bad days ('+am+') are no higher than on calm days ('+cm+'). For you it may be more about meal timing, lying down, or one specific food than the total, which is genuinely worth telling your doctor.</div>';
+  return '<div style="font-size:13.5px;margin-top:14px;line-height:1.55"><b>Your own evidence:</b> the day of and before your bad days averaged <b style="color:var(--clay)">'+am+'</b> trigger points, against <b style="color:var(--good)">'+cm+'</b> on calm days. That gap is your personal case for the allowance.</div>';
+}
+function isoDayBefore(d){const x=new Date(String(d).slice(0,10)+'T00:00');if(isNaN(x))return '';x.setDate(x.getDate()-1);return localISO(x);}
+function numbersCard(){
+  const inner=safeCard(fatBars)+safeCard(burdenBars)+safeCard(fatInsight);
+  if(!inner.trim())return '';
+  return '<div class="card"><h2>Your numbers</h2><div class="csub">Trends from what you have logged, updating as you go</div>'+inner+'</div>';
+}
+/* ---------------- shopping list ---------------- */
+function shopAdd(name){
+  if(!state.shopping||typeof state.shopping!=='object')state.shopping={};
+  name=cleanName(name);if(!name)return;
+  if(!state.shopping[name])state.shopping[name]=false;
+  save();
+}
+function shopAddInput(){
+  const el=document.getElementById('shopin');const v=(el&&el.value||'').trim();
+  if(!v){toast('Type an item first');return;}
+  shopAdd(v);if(el)el.value='';renderFood();
+}
+function shopToggle(name){if(!state.shopping||typeof state.shopping!=='object'){state.shopping={};return;}if(name in state.shopping){state.shopping[name]=!state.shopping[name];save();renderFood();}}
+function shopClearDone(){Object.keys(state.shopping).forEach(k=>{if(state.shopping[k])delete state.shopping[k];});save();renderFood();toast('Ticked items cleared');}
+function shopFromRecipe(i){
+  const r=RECIPES[i];if(!r)return;
+  r.ing.forEach(x=>shopAdd(x.replace(/,.*$/,'').replace(/\(.*?\)/g,'').trim()));
+  toast('Ingredients added to your shopping list');closeModal();go('food');
+}
+function shoppingCard(){
+  const keys=Object.keys(state.shopping);
+  return '<div class="card"><h2>Shopping list</h2><div class="csub">Add your own items, or open any recipe and add its ingredients in one tap</div>'
+   +(keys.length?keys.map(k=>'<div class="foodrow" style="cursor:pointer" onclick="shopToggle(\''+k.replace(/'/g,"\\'")+'\')"><span style="width:26px;font-size:16px">'+(state.shopping[k]?'\u2611\ufe0f':'\u2b1c')+'</span><div class="fname" style="'+(state.shopping[k]?'text-decoration:line-through;color:var(--soft)':'')+'">'+esc(k)+'</div></div>').join(''):'<div class="muted" style="font-size:13.5px">Nothing on the list yet.</div>')
+   +'<div class="row" style="margin-top:12px"><div class="col field" style="margin:0"><input type="text" id="shopin" placeholder="Add an item\u2026"/></div><button class="btn btn-ghost btn-sm" style="flex:none" onclick="shopAddInput()">Add</button></div>'
+   +(keys.some(k=>state.shopping[k])?'<button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="shopClearDone()">Clear ticked items</button>':'')
+   +'</div>';
+}
+/* ---------------- weekly meal planner ---------------- */
+const PLANDAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const PLANSLOTS=[['b','Breakfast'],['l','Lunch'],['d','Dinner']];
+function mealFat(name){for(const c of Object.keys(MEALS)){const hit=MEALS[c].find(m=>m[0]===name);if(hit)return hit[1];}const r=RECIPES.find(x=>x.n===name);return r?r.fat:null;}
+function planPick(day,slot){
+  const groups=Object.keys(MEALS).map(c=>'<div class="glabel" style="margin:12px 0 6px">'+c+'</div><div class="pill-row">'+MEALS[c].map(m=>'<button class="fatchip" onclick="planSet('+day+',\''+slot+'\',\''+m[0].replace(/'/g,"\\'")+'\')">'+m[0]+(m[1]?' \u00b7 +'+m[1]:'')+'</button>').join('')+'</div>').join('');
+  openModal('<h2>'+PLANDAYS[day]+' \u00b7 '+PLANSLOTS.find(x=>x[0]===slot)[1]+'</h2><div class="csub">Pick a meal, it slots straight into the plan with its trigger score</div>'
+   +groups
+   +'<button class="btn btn-ghost btn-block" style="margin-top:14px" onclick="planSet('+day+',\''+slot+'\',null)">Clear this slot</button>'
+   +'<button class="btn btn-primary btn-block" style="margin-top:8px" onclick="closeModal()">Done</button>');
+}
+function planSet(day,slot,name){
+  if(!state.plan||typeof state.plan!=='object')state.plan={};
+  const key='d'+day;
+  if(!state.plan[key]||typeof state.plan[key]!=='object')state.plan[key]={};
+  if(name)state.plan[key][slot]=name;else delete state.plan[key][slot];
+  save();closeModal();renderFood();
+}
+function plannerCard(){
+  const b=state.profile.budget||5;
+  const rows=PLANDAYS.map((dn,di)=>{
+    const p=state.plan['d'+di]||{};
+    let tot=0;const cells=PLANSLOTS.map(sl=>{
+      const n=p[sl[0]];const g=n?mealFat(n):null;if(g!=null)tot+=g;
+      return '<div style="flex:1;min-width:0;cursor:pointer;border:1.5px dashed var(--line);border-radius:10px;padding:6px 8px;font-size:11.5px;line-height:1.35;'+(n?'border-style:solid;background:#F2F7F2;':'color:var(--soft);')+'" onclick="planPick('+di+',\''+sl[0]+'\')">'+(n?('<b>'+n+'</b><br><span class="muted">'+(g?'+'+g:'calm')+'</span>'):sl[1])+'</div>';
+    }).join('');
+    return '<div style="display:flex;gap:6px;align-items:stretch;margin:7px 0"><b style="flex:none;width:34px;font-size:12px;padding-top:8px">'+dn+'</b>'+cells+'<span style="flex:none;width:44px;text-align:right;font-size:12px;font-weight:800;padding-top:8px;color:'+(tot>b?'var(--clay)':'var(--good)')+'">'+(tot?('+'+tot):'')+'</span></div>';
+  }).join('');
+  return '<div class="card"><h2>Week planner</h2><div class="csub">Tap a slot to plan the week from the meal ideas. Each day totals its trigger score against your allowance of '+b+', so the bad nights get designed out in advance.</div>'+rows+'</div>';
+}
+/* ---------------- backup & restore ---------------- */
+function backupJSON(){
+  try{
+    const blob=new Blob([JSON.stringify(state)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='refluxmate-backup-'+today()+'.json';a.click();
+    state.lastBackup=today();save();
+    toast('Backup downloaded');
+  }catch(e){toast('Backup is not available in this browser');}
+}
+function restoreJSON(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0];if(!f)return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const parsed=JSON.parse(rd.result);
+        if(!parsed||typeof parsed!=='object'||(!Array.isArray(parsed.checkins)&&!parsed.profile))throw new Error('not a RefluxMate backup');
+        localStorage.setItem(LS,JSON.stringify(parsed));
+        state=load();draft=null;closeModal();go('home');toast('Backup restored');
+      }catch(e){toast('That file does not look like a RefluxMate backup');}
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
+/* ---------------- HOME ---------------- */
+function fatDial(){
+  const b=state.profile.budget||5,f=fatToday(),pct=Math.min(100,Math.round(f/b*100));
+  const col=pct<70?'var(--pine)':pct<=100?'var(--amber)':'var(--clay)';
+  const C=2*Math.PI*42;
+  return '<div style="display:flex;align-items:center;gap:16px">'
+   +'<svg viewBox="0 0 100 100" style="width:76px;height:76px;flex:none">'
+   +'<circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="10"/>'
+   +'<circle cx="50" cy="50" r="42" fill="none" stroke="'+col+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-Math.min(1,f/b)))+'" transform="rotate(-90 50 50)" style="transition:.4s"/>'
+   +'<text x="50" y="47" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">'+f+'</text>'
+   +'<text x="50" y="64" text-anchor="middle" font-size="11" fill="var(--soft)">of '+b+'</text></svg>'
+   +'<div style="flex:1"><div style="font-weight:800;font-size:15px">Today\u2019s trigger tally</div>'
+   +'<div class="muted" style="font-size:12.5px">'+(pct<70?'A calm day so far. Every trigger you skip is one less thing pushing acid up.':pct<=100?'Getting busy. Favour the Enjoy tier for the rest of today, and stay upright after eating.':'A heavy trigger day. Be kind to yourself tonight: small dinner, early kitchen close, left side to sleep.')+'</div>'
+   +'<div class="pill-row" style="margin-top:8px"><button class="wbtn" onclick="addFat(-1)" aria-label="minus 1 point">\u2212</button><button class="wbtn" style="background:var(--pine);color:#fff;border:none" onclick="addFat(1)" aria-label="plus 1 point">+</button><button class="btn btn-ghost btn-sm" onclick="openFatChips()">Quick add</button></div>'
+   +'</div></div>';
+}
+function openFatChips(){
+  openModal('<h2>Log a trigger</h2><div class="csub">Tap what you had. Bigger triggers score more.</div>'
+   +'<div class="pill-row">'+FATCHIPS.map(c=>'<button class="fatchip" onclick="logChip(\''+c[0]+'\','+c[1]+');toast(\''+c[0]+' logged\');openFatChips()">'+c[0]+' \u00b7 +'+c[1]+'</button>').join('')+'</div>'
+   +(chipsToday().length?'<div class="glabel" style="margin:14px 0 4px">Logged today (tap to remove)</div><div class="pill-row">'+chipsToday().map(k=>{const c=state.chips[today()][k];const f=FATCHIPS.find(x=>x[0]===k);const g=f?f[1]:(mealFat(k)||0);return '<button class="fatchip" style="background:var(--clay-soft)" onclick="unlogChip(\''+k.replace(/'/g,"\\'")+'\','+g+');openFatChips()">'+esc(k)+(c>1?' \u00d7'+c:'')+' \u2715</button>';}).join('')+'</div>':'')
+   +'<button class="btn btn-ghost btn-block" style="margin-top:16px" onclick="closeModal()">Done</button>');
+}
+function nudges(){
+  const out=[];const p=state.profile;
+  const l=last(state.checkins);
+  const dsc=l&&l.date?daysBetween(l.date,today()):null;
+  if(state.reminders.checkinOn&&(dsc===null||dsc>=state.reminders.checkinDays)){
+    out.push('<div style="display:flex;align-items:center;gap:12px;background:var(--warn-soft);border:1px solid #E6D5AE;border-radius:14px;padding:13px 14px;margin-bottom:10px"><div style="font-size:20px">\uD83D\uDCDD</div><div style="flex:1;font-size:14px;color:#7A5518"><b>Check-in time.</b> '+(dsc===null?'Start tracking how your days feel.':'It has been '+dsc+' day'+(dsc===1?'':'s')+' since your last check-in.')+'</div><button class="btn btn-ghost btn-sm" onclick="go(\'daily\')">Check in</button></div>');
+  }
+  try{
+    const nCk=state.checkins.length;const lb=state.lastBackup;
+    if(nCk>=10&&(!lb||daysBetween(lb,today())>=30)){
+      out.push('<div style="display:flex;align-items:center;gap:12px;background:var(--warn-soft);border:1px solid #E6D5AE;border-radius:14px;padding:13px 14px;margin-bottom:10px"><div style="font-size:20px">\uD83D\uDCBE</div><div style="flex:1;font-size:14px;color:#7A5518"><b>Back up your log.</b> '+(lb?'It has been '+daysBetween(lb,today())+' days since your last backup.':nCk+' check-ins live only on this device.')+'</div><button class="btn btn-ghost btn-sm" onclick="backupJSON()">Back up</button></div>');
+    }
+  }catch(e){}
+  try{
+    const bt=bedtimeToday();const mins=Math.round((bt.getTime()-3*36e5-Date.now())/60000);
+    const late=new Date().getHours()>=15;
+    if(late&&mins>0&&mins<=90&&!state.lastBite){
+      out.push('<div style="display:flex;align-items:center;gap:12px;background:var(--warn-soft);border:1px solid #E6D5AE;border-radius:14px;padding:13px 14px;margin-bottom:10px"><div style="font-size:20px">\uD83C\uDF7D\uFE0F</div><div style="flex:1;font-size:14px;color:#7A5518"><b>Kitchen closes in '+mins+' min.</b> Finish eating soon to leave three clear hours before bed, the single most effective reflux habit.</div><button class="btn btn-ghost btn-sm" onclick="logLastBite()">Last bite</button></div>');
+    }
+  }catch(e){}
+  return out.length?'<div style="margin:4px 0 6px">'+out.join('')+'</div>':'';
+}
+function patternCard(){
+  const pf=patternFinder();
+  if(!pf)return '<div class="card"><h2>Your trigger pattern finder</h2><div class="csub">Tag foods and habits in your daily check-ins and RefluxMate looks for what actually lines up with your rough days, counting same-day and day-before tags (silent reflux often lags). It needs about 8 check-ins including 3 rough days, and a tag used at least 3 times, to say anything fair.</div><button class="btn btn-ghost btn-sm" onclick="go(\'daily\')">Do today\u2019s check-in</button></div>';
+  const li=r=>'<div style="display:flex;justify-content:space-between;align-items:baseline;margin:8px 0;font-size:14px"><span>'+r.e+' <b>'+r.label+'</b> <span class="muted" style="font-size:12px">tagged '+r.n+'\u00d7</span></span><span style="font-weight:800;color:'+(r.rate>=0.5?'var(--clay)':'var(--good)')+'">'+Math.round(r.rate*100)+'%</span></div>';
+  return '<div class="card"><h2>Your trigger pattern finder</h2><div class="csub">How often a rough day followed within '+(pf.lag===2?'two days':'a day')+' of each food or habit, from your own log'+(pf.lag===2?' (a longer window because throat and voice symptoms lag)':'')+'</div>'
+   +(pf.suspects.length?'<div class="glabel" style="margin-top:6px">Worth watching</div>'+pf.suspects.map(li).join(''):'<div class="muted" style="font-size:13.5px">No single food stands out yet, which is genuinely useful: for many people reflux is more about meal size, timing and lying down than one culprit.</div>')
+   +(pf.safest.length?'<div class="glabel" style="margin-top:10px">Looking friendly</div>'+pf.safest.map(li).join(''):'')
+   +'<div class="disc">A pattern in your own data is a conversation starter, not proof. Portion size and what else was in the meal matter too.</div></div>';
+}
+function reintroHomeCard(){
+  const r=state.reintro;if(!r)return '';
+  const day=Math.min(daysBetween(r.started,today())+1,3);
+  return '<div class="card" style="border:1.5px solid var(--leaf)"><h2>Reintroduction in progress</h2><div class="csub">Testing <b>'+esc(r.food)+'</b> \u00b7 day '+day+' of 3. Keep the rest of the day low-fat, and do your check-in.</div><button class="btn btn-ghost btn-sm" onclick="go(\'food\')">Open the test</button></div>';
+}
+function installCard(){
+  const standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+  if(standalone)return '';
+  const ua=navigator.userAgent||'';
+  const iOS=/iphone|ipad|ipod/i.test(ua);
+  let how;
+  if(deferredInstallPrompt)return '<div class="card" style="border:1.5px dashed var(--line)"><h2>Add RefluxMate to your home screen</h2><div class="csub">Private and offline, no account, no app store</div><div style="font-size:14px;line-height:1.6;margin-bottom:10px">Your browser supports one-tap install.</div><button class="btn btn-primary btn-sm" onclick="triggerInstall()">Install RefluxMate</button></div>';
+  if(iOS)how='In Safari, tap the Share button, then <b>Add to Home Screen</b>. <a href="#" onclick="openGuide();return false;" style="color:var(--pine);font-weight:800">Full guide</a>.';
+  else how='In your browser menu, choose <b>Install app</b> or <b>Add to Home screen</b>. <a href="#" onclick="openGuide();return false;" style="color:var(--pine);font-weight:800">Full guide</a>.';
+  return '<div class="card" style="border:1.5px dashed var(--line)"><h2>Add RefluxMate to your home screen</h2><div class="csub">Private and offline, no account, no app store</div><div style="font-size:14px;line-height:1.6">'+how+' RefluxMate then opens full screen like an app.</div></div>';
+}
+function renderHome(){
+  const c=last(state.checkins),cd=calmDays(),td=takenToday(),streak=doseStreak(),b=burden(c);
+  const GL={check:'<svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>',
+    food:'<svg viewBox="0 0 24 24"><path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M17 3c-2 2-2 6 0 8v10"/></svg>',
+    care:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M9 8V6a3 3 0 0 1 6 0v2M12 11v5M9.5 13.5h5"/></svg>',
+    doc:'<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>'};
+  document.getElementById('s-home').innerHTML=
+   safeCard(attackCard)
+   +(state.profile.situation?'':'<div class="card" style="border:1.5px solid var(--leaf)"><h2>Set up your profile</h2><div class="csub">A minute now tailors RefluxMate to you: heartburn, silent reflux, or both, plus your bedtime and meds.</div><div class="row wrap"><button class="btn btn-primary btn-sm" onclick="go(\'profile\')">Create my profile</button><button class="btn btn-ghost btn-sm" onclick="loadDemo(true)">See it with example data</button></div></div>')
+   +'<div class="card hero-dark" style="padding:28px 20px 24px;text-align:center">'
+   +'<div class="glabel">'+(cd==null?'Your reflux, on record':(cd===0?'Rough day logged':'Calm days in a row'))+'</div>'
+   +(cd==null
+     ?'<div style="font-size:15px;color:rgba(243,251,246,.85);margin:10px auto 2px;max-width:290px">Log your first check-in and this becomes your calm-days counter.</div>'
+     :(cd===0
+       ?'<div class="ff-num" style="color:#FFD9CF;text-shadow:0 0 30px rgba(194,72,63,.55)">\uD83D\uDD25</div><div style="font-size:13.5px;color:rgba(243,251,246,.8);margin-top:4px">Rough day. Small bland meals, stay upright, kitchen closes early tonight, left side to sleep. Tomorrow is a new tally.</div>'
+       :'<div class="ff-num">'+cd+'</div><div style="font-size:13.5px;color:rgba(243,251,246,.8);margin-top:4px">'+(cd===1?'day. Every calm day counts.':'days. Keep the habits that got you here.')+'</div>'))
+   +'<div style="margin-top:18px">'+safeCard(heatStrip)+'</div></div>'
+   +safeCard(nudges)
+   +safeCard(tipsCard)
+   +'<div class="secthead"><b>Today</b><span class="glabel">'+new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})+'</span></div>'
+   +'<div class="card" style="padding:16px 18px">'+safeCard(fatDial)
+   +(noDailyMeds()?'':'<div style="display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"><div style="width:52px;text-align:center;flex:none;font-size:24px">'+(td?'\u2705':'\uD83D\uDC8A')+'</div><div style="flex:1"><div style="font-weight:800;font-size:15px">'+(td?'Meds taken':'Daily meds')+'</div><div class="muted" style="font-size:12.5px">'+streak+'-day streak'+(medName(state.profile)?' \u00b7 '+medName(state.profile):'')+'</div></div><button class="btn '+(td?'btn-ghost':'btn-primary')+' btn-sm" onclick="'+(td?"go('care')":'toggleTaken();renderHome()')+'">'+(td?'View':'Log it')+'</button></div>')
+   +'<div style="display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"><div style="width:52px;text-align:center;flex:none;font-size:24px">\uD83D\uDCA7</div><div style="flex:1"><div style="font-weight:800;font-size:15px">'+waterToday()+' of 6 glasses of water'+(waterToday()>=6?' \u2705':'')+'</div><div class="muted" style="font-size:12.5px">Sipping between meals thins acid and settles the throat</div></div><button class="wbtn" onclick="addWater(-1)" aria-label="minus">\u2212</button><button class="wbtn" style="background:var(--pine);color:#fff;border:none" onclick="addWater(1)" aria-label="plus">+</button></div>'
+   +'</div>'
+   +'<div class="card noprint" style="padding:14px 18px;display:flex;align-items:center;gap:14px"><div style="width:52px;text-align:center;flex:none;font-size:24px">\uD83E\uDDF4</div><div style="flex:1"><div style="font-weight:800;font-size:15px">'+(rescueToday()?rescueToday()+' antacid dose'+(rescueToday()===1?'':'s')+' today':'Antacid / alginate as needed')+'</div><div class="muted" style="font-size:12.5px">'+(rescue30()?rescue30()+' in the last 30 days \u00b7 doctors ask about this':'Log rescue doses: how often you need one is a signal your doctor uses')+'</div></div><button class="wbtn" onclick="addRescue(-1)" aria-label="minus one">\u2212</button><button class="wbtn" style="background:var(--pine);color:#fff;border:none" onclick="addRescue(1)" aria-label="plus one">+</button></div>'
+   +safeCard(lastBiteCard)
+   +(state.attack?'':'<button class="btn btn-ghost btn-block" style="margin-bottom:14px;border-color:#EAC1BD;color:var(--clay)" onclick="startAttack()">\uD83D\uDD25 Reflux flaring now \u00b7 time the episode</button>')
+   +'<div class="tiles"><div class="tile"><div class="t">Rough days, last 30</div><div class="b">'+attacks30()+'</div><div class="d">'+(state.checkins.length?'from your check-ins':'no check-ins yet')+'</div></div>'
+   +'<div class="tile"><div class="t">Symptom burden</div><div class="b">'+(b!=null?b:'\u00b7')+'<span style="font-size:14px;color:var(--soft)">'+(b!=null?'/100':'')+'</span></div><div class="d">'+(c?('last '+fmt(c.date)):'add a check-in')+'</div></div></div>'
+   +'<div class="secthead"><b>Quick actions</b></div>'
+   +'<div class="qa"><div class="qi" onclick="go(\'daily\')">'+GL.check+'<div>Check-in</div></div><div class="qi" onclick="go(\'food\')">'+GL.food+'<div>Food guide</div></div><div class="qi" onclick="go(\'care\')">'+GL.care+'<div>Care</div></div><div class="qi" onclick="go(\'summary\')">'+GL.doc+'<div>Visit</div></div></div>'
+   +safeCard(reintroHomeCard)
+   +safeCard(patternCard)
+   +safeCard(numbersCard)
+   +safeCard(installCard)
+   +'<p class="disc">RefluxMate is an educational and organisational tool. It is not medical advice, not a diagnosis, and not a substitute for your doctor. Always follow your own care team\u2019s guidance, especially around medication.</p>';
+}
+
+/* ---------------- CHECK-IN ---------------- */
+let draft=null;
+function blankDraft(date){const s={};SYMPTOMS.forEach(x=>s[x.k]=0);return {date:date||today(),sev:s,foods:[],triggers:[],relief:[],dur:'',notes:'',loc:[]};}
+function ensureDraft(){
+  if(draft)return;
+  const ex=state.checkins.find(c=>c&&c.date===today());
+  draft=ex?JSON.parse(JSON.stringify(ex)):blankDraft();
+  if(!draft.sev)draft.sev={};SYMPTOMS.forEach(x=>{if(draft.sev[x.k]==null)draft.sev[x.k]=0;});
+  ['foods','triggers','relief'].forEach(k=>{if(!Array.isArray(draft[k]))draft[k]=[];});
+  /* new draft: pre-tag 'ate within 3h of bed' if last night's Last bite says so */
+  try{if(!ex&&state.lastBite){const lb=new Date(state.lastBite);const [h,mn]=(state.bedtime||'22:30').split(':').map(Number);
+    const bt=new Date(lb);bt.setHours(h,mn,0,0);if(bt.getTime()<lb.getTime()-6*36e5)bt.setDate(bt.getDate()+1);if(bt.getTime()-lb.getTime()>12*36e5)bt.setDate(bt.getDate()-1);
+    if(bt.getTime()-lb.getTime()<3*36e5&&!draft.triggers.includes('late'))draft.triggers.push('late');}}catch(e){}
+}
+function setSev(k,v){ensureDraft();draft.sev[k]=v;renderDaily();}
+function togLoc(k){ensureDraft();if(!Array.isArray(draft.loc))draft.loc=[];const i=draft.loc.indexOf(k);if(i>=0)draft.loc.splice(i,1);else draft.loc.push(k);renderDaily();}
+function togTag(list,k){ensureDraft();const a=draft[list];const i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);renderDaily();}
+function setDur(d){ensureDraft();draft.dur=(draft.dur===d?'':d);renderDaily();}
+function setDraftDate(v){ensureDraft();const t=String(v).slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return;
+  const ex=state.checkins.find(c=>c&&c.date===t);
+  draft=ex?JSON.parse(JSON.stringify(ex)):blankDraft(t);
+  if(!draft.sev)draft.sev={};SYMPTOMS.forEach(x=>{if(draft.sev[x.k]==null)draft.sev[x.k]=0;});
+  ['foods','triggers','relief'].forEach(k=>{if(!Array.isArray(draft[k]))draft[k]=[];});
+  renderDaily();}
+function saveCheckin(){
+  ensureDraft();
+  const i=state.checkins.findIndex(c=>c&&c.date===draft.date);
+  if(i>=0)state.checkins[i]=JSON.parse(JSON.stringify(draft));
+  else{state.checkins.push(JSON.parse(JSON.stringify(draft)));state.checkins.sort((a,b)=>a.date<b.date?-1:1);}
+  save();draft=null;toast('Check-in saved');go('home');
+}
+function renderDaily(){
+  ensureDraft();
+  const severe=(draft.sev.swallow||0)>=3||(draft.sev.heartburn||0)>=4;
+  document.getElementById('s-daily').innerHTML=
+   '<h1 class="title">Daily check-in</h1><p class="lede">A minute a day is all the pattern finder needs. Rate today (and last night).</p>'
+   +'<div class="card"><div class="field"><label class="fl">Day</label><input type="date" value="'+draft.date+'" max="'+today()+'" onchange="setDraftDate(this.value)"/></div>'
+   +'<div class="glabel" style="margin:12px 0 4px">How was it? (0 = none, 4 = severe)</div>'
+   +SYMPTOMS.map(x=>'<div class="sevrow"><div class="lab">'+x.label+'</div><div class="sev">'+[0,1,2,3,4].map(v=>'<span class="s'+v+(draft.sev[x.k]===v?' on':'')+'" onclick="setSev(\''+x.k+'\','+v+')">'+v+'</span>').join('')+'</div></div>').join('')
+   +(Object.values(draft.sev).some(v=>v>=1)?'<div class="glabel" style="margin:14px 0 6px">Where do you feel it? (tap all that apply)</div>'
+     +'<div style="display:flex;gap:14px;align-items:center"><svg viewBox="0 0 120 150" style="width:96px;flex:none">'
+     +'<path d="M60 4 a11 11 0 1 0 0.1 0 M54 26 L54 40 M66 26 L66 40 M36 46 Q60 36 84 46 L88 104 Q60 114 32 104 Z M36 50 L22 90 M84 50 L98 90" fill="none" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>'
+     +'<circle cx="60" cy="26" r="6" fill="'+(draft.loc&&draft.loc.includes('voice')?'var(--clay)':'rgba(176,86,63,.12)')+'" stroke="var(--pine)" stroke-width="1.5" style="cursor:pointer" onclick="togLoc(\'voice\')"><title>Voice box</title></circle>'
+     +'<circle cx="60" cy="38" r="7" fill="'+(draft.loc&&draft.loc.includes('throat')?'var(--clay)':'rgba(176,86,63,.12)')+'" stroke="var(--pine)" stroke-width="1.5" style="cursor:pointer" onclick="togLoc(\'throat\')"><title>Throat</title></circle>'
+     +'<ellipse cx="60" cy="60" rx="10" ry="16" fill="'+(draft.loc&&draft.loc.includes('chest')?'var(--clay)':'rgba(176,86,63,.12)')+'" stroke="var(--pine)" stroke-width="1.5" style="cursor:pointer" onclick="togLoc(\'chest\')"><title>Behind the breastbone</title></ellipse>'
+     +'<ellipse cx="60" cy="88" rx="16" ry="8" fill="'+(draft.loc&&draft.loc.includes('epi')?'var(--clay)':'rgba(176,86,63,.12)')+'" stroke="var(--pine)" stroke-width="1.5" style="cursor:pointer" onclick="togLoc(\'epi\')"><title>Upper stomach</title></ellipse>'
+     +'</svg><div class="pill-row" style="flex:1">'+PAINLOCS.map(l=>'<span class="pill warn'+(draft.loc&&draft.loc.includes(l[0])?' on':'')+'" onclick="togLoc(\''+l[0]+'\')">'+l[1]+'</span>').join('')+'</div></div>':'')
+   +(severe?'<div class="redflag" style="margin-top:12px"><b>Please take this seriously.</b> Ring your GP or 111 promptly if you have difficulty or pain swallowing, food sticking, unexplained weight loss, vomiting blood or black stools, or persistent vomiting. Chest pain spreading to the arm or jaw, or with breathlessness or sweating, is 999. Those need a doctor, not an app.</div>':'')
+   +'</div>'
+   +'<div class="card"><h2>What went in today (and last night)</h2><div class="csub">Tag anything that applies, it takes seconds and powers the pattern finder</div>'
+   +'<div class="pill-row">'+FOODTAGS.map(f=>'<span class="pill'+(draft.foods.includes(f.k)?' on':'')+'" onclick="togTag(\'foods\',\''+f.k+'\')">'+f.e+' '+f.label+'</span>').join('')+'</div>'
+   +'<div class="glabel" style="margin:14px 0 6px">Habits &amp; timing</div>'
+   +'<div class="pill-row">'+TRIGGERS.map(f=>'<span class="pill'+(draft.triggers.includes(f.k)?' on':'')+'" onclick="togTag(\'triggers\',\''+f.k+'\')">'+f.e+' '+f.label+'</span>').join('')+'</div></div>'
+   +(Object.values(draft.sev).some(v=>v>=2)?'<div class="card"><h2>If it flared: what helped, and how long?</h2>'
+     +'<div class="glabel" style="margin:4px 0 6px">What helped</div><div class="pill-row">'+RELIEFS.map(f=>'<span class="pill'+(draft.relief.includes(f.k)?' on':'')+'" onclick="togTag(\'relief\',\''+f.k+'\')">'+f.e+' '+f.label+'</span>').join('')+'</div>'
+     +'<div class="glabel" style="margin:14px 0 6px">How long did the worst of it last?</div><div class="pill-row">'+DURS.map(d=>'<span class="pill'+(draft.dur===d?' on':'')+'" onclick="setDur(\''+d+'\')">'+d+'</span>').join('')+'</div>'
+     +'<div class="disc">Frequency and night-time symptoms are what your doctor weighs most. This log is your evidence.</div></div>':'')
+   +'<div class="card"><div class="field"><label class="fl">Notes (optional)</label><textarea oninput="ensureDraft();draft.notes=this.value" placeholder="e.g. woke at 3am with burning, had pizza late">'+String(draft.notes||'').replace(/</g,'&lt;')+'</textarea></div>'
+   +'<button class="btn btn-primary btn-block" onclick="saveCheckin()">Save check-in</button></div>'
+   +safeCard(historyCard);
+}
+
+/* ---------------- FOOD ---------------- */
+let foodQ='';let foodTier='all';
+function markFood(name){
+  const cur2=state.foodmarks[name];
+  state.foodmarks[name]=cur2==='safe'?'react':(cur2==='react'?null:'safe');
+  if(!state.foodmarks[name])delete state.foodmarks[name];
+  save();renderFood();
+}
+function addCustomFood(){
+  const el=document.getElementById('cfin');const v=cleanName(el&&el.value);
+  if(!v){toast('Type a food first');return;}
+  if(!state.customfoods.includes(v))state.customfoods.push(v);
+  save();if(el)el.value='';renderFood();toast('Added to your list');
+}
+function removeCustomFood(n){state.customfoods=state.customfoods.filter(x=>x!==n);delete state.foodmarks[n];save();renderFood();toast('Removed');}
+function setFoodTier(t){foodTier=t;renderFood();}
+function startReintro(name){
+  name=cleanName(name);
+  if(!name){toast('Type or pick a food first');return;}
+  if(state.reintro){toast('Finish the current test first');return;}
+  state.reintro={food:name,started:today()};save();renderFood();toast('Reintroduction test started');
+}
+function cancelReintro(){state.reintro=null;save();render();toast('Test cancelled');}
+function finishReintro(ok){
+  const r=state.reintro;if(!r)return;
+  state.reintros.push({food:r.food,started:r.started,ended:today(),verdict:ok?'ok':'react'});
+  state.foodmarks[r.food]=ok?'safe':'react';
+  if(!allFoodNames().includes(r.food)&&!state.customfoods.includes(r.food))state.customfoods.push(r.food);
+  state.reintro=null;save();render();
+  toast(ok?'Added to your safe-for-you list':'Marked as a trigger for you');
+}
+function reintroCard(){
+  const r=state.reintro;
+  if(r){
+    const day=Math.min(Math.max(daysBetween(r.started,today())+1,1),3);
+    const steps=[['Day 1','A small portion of the test food with an otherwise low-fat day. Do your check-in as normal.'],
+      ['Day 2','If day 1 stayed calm, a normal portion today. Any grumbles: stop and just observe.'],
+      ['Day 3','No test food today. Some reactions lag, so a quiet day is part of the test.']];
+    return '<div class="card" style="border:1.5px solid var(--leaf)"><h2>Reintroduction test: '+esc(r.food)+'</h2><div class="csub">Day '+day+' of 3 \u00b7 started '+fmt(r.started)+'</div>'
+     +steps.map((s,i)=>'<div style="display:flex;gap:10px;margin:8px 0;opacity:'+(i===day-1?1:.55)+'"><b style="flex:none;width:52px">'+s[0]+'</b><span style="font-size:13.5px">'+s[1]+'</span></div>').join('')
+     +'<div class="row wrap" style="margin-top:10px"><button class="btn btn-primary btn-sm" onclick="finishReintro(true)">It went fine</button><button class="btn btn-ghost btn-sm" style="color:var(--clay)" onclick="finishReintro(false)">It set me off</button><button class="btn btn-ghost btn-sm" onclick="cancelReintro()">Cancel</button></div>'
+     +'<div class="disc">One food at a time, and never test during an active flare. If you are on new medication or awaiting tests, follow your own care team\u2019s advice on timing first.</div></div>';
+  }
+  return '<div class="card"><h2>Reintroduction testing</h2><div class="csub">'+(postOp()?'Rebuilding after surgery works best one food at a time: a 3-day test tells you far more than a bad day of guessing.':'When you want to test whether a food is really a trigger for you, a structured 3-day test beats guessing.')+'</div>'
+   +'<div class="row"><div class="col field"><input type="text" id="reintroIn" placeholder="e.g. Eggs, Cheese, Salmon"/></div><button class="btn btn-primary btn-sm" style="flex:none" onclick="startReintro(document.getElementById(\'reintroIn\').value)">Start 3-day test</button></div>'
+   +(state.reintros.length?'<div class="glabel" style="margin-top:10px">Tested so far</div><div style="font-size:13.5px;margin-top:4px">'+state.reintros.map(t=>(t.verdict==='ok'?'\u2705 ':'\u26a0\ufe0f ')+esc(t.food)).join(' \u00b7 ')+'</div>':'')
+   +'</div>';
+}
+let mealCat='Breakfast';
+function setMealCat(c){mealCat=c;renderFood();}
+function logMealFat(name,g){logChip(name,g);toast(g?name+' +'+g:name+' \u00b7 calm choice');}
+function mealsCard(){
+  const cats=Object.keys(MEALS);
+  const items=MEALS[mealCat]||[];
+  return '<div class="card"><h2>Meal ideas</h2><div class="csub">Everyday meals scored 0\u20133 for reflux risk (0 = calm). Tap the score to log it into today\u2019s tally.</div>'
+   +'<div class="pill-row" style="margin-bottom:6px">'+cats.map(c=>'<span class="pill'+(mealCat===c?' on':'')+'" onclick="setMealCat(\''+c+'\')">'+c+'</span>').join('')+'</div>'
+   +items.map((m,i)=>'<div class="foodrow"><div style="flex:1"><div class="fname">'+m[0]+'</div><div class="fnote">'+m[2]+'</div></div><button class="fatchip" onclick="logMealFat(\''+m[0].replace(/'/g,"\\'")+'\','+m[1]+')">'+(m[1]===0?'calm':'+'+m[1])+'</button></div>').join('')
+   +'</div>';
+}
+function eatOutCard(){
+  return '<div class="card"><h2>Eating out without the 2am payback</h2><div class="csub">Menu-by-menu swaps that keep the night yours</div>'
+   +EATOUT.map(e=>'<div style="margin:10px 0"><b style="font-size:14px">'+e[0]+'</b><div class="muted" style="font-size:13px;line-height:1.55">'+e[1]+'</div></div>').join('')
+   +'</div>';
+}
+function openRecipe(i){
+  const r=RECIPES[i];if(!r)return;
+  openModal('<div class="glabel">'+r.tag+' \u00b7 serves '+r.serves+' \u00b7 '+(r.fat===0?'reflux-calm':'trigger score +'+r.fat)+' \u00b7 '+r.mins+' mins</div>'
+   +'<h2 style="font-size:22px;margin:6px 0 10px">'+r.n+'</h2>'
+   +'<div class="glabel" style="margin-bottom:4px">Ingredients</div>'
+   +'<div style="font-size:14px;line-height:1.8">'+r.ing.map(x=>'\u2022 '+x).join('<br>')+'</div>'
+   +'<div class="glabel" style="margin:14px 0 4px">Method</div>'
+   +r.steps.map((x,j)=>'<div style="display:flex;gap:10px;margin:8px 0"><b style="flex:none;color:var(--pine)">'+(j+1)+'</b><span style="font-size:14px;line-height:1.6">'+x+'</span></div>').join('')
+   +'<button class="btn btn-primary btn-block" style="margin-top:14px" onclick="logMealFat(\''+r.n.replace(/'/g,"\\'")+'\','+r.fat+');closeModal()">I made this \u00b7 log it</button>'
+   +'<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="shopFromRecipe('+i+')">Add ingredients to my shopping list</button>'
+   +'<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="closeModal()">Close</button>');
+}
+let recipeTag='all';
+function setRecipeTag(t){recipeTag=t;renderFood();}
+function recipesCard(){
+  const tags=['all'].concat([...new Set(RECIPES.map(r=>r.tag))]);
+  const items=RECIPES.map((r,i)=>({r,i})).filter(x=>recipeTag==='all'||x.r.tag===recipeTag);
+  return '<div class="card"><h2>Reflux-friendly recipes</h2><div class="csub">Cook-from-tonight recipes with no tomato, citrus, chilli or heavy fat. The Gentle ones suit rough patches and evenings.</div>'
+   +'<div class="pill-row" style="margin-bottom:6px">'+tags.map(t=>'<span class="pill'+(recipeTag===t?' on':'')+'" onclick="setRecipeTag(\''+t+'\')">'+(t==='all'?'All':t)+'</span>').join('')+'</div>'
+   +items.map(x=>'<div class="foodrow" style="cursor:pointer" onclick="openRecipe('+x.i+')"><div style="flex:1"><div class="fname">'+x.r.n+'</div><div class="fnote">'+x.r.tag+' \u00b7 serves '+x.r.serves+' \u00b7 '+x.r.mins+' mins</div></div><span class="tier t-eat">'+(x.r.fat===0?'calm':'+'+x.r.fat)+'</span></div>').join('')
+   +'</div>';
+}
+function renderFood(){
+  const tiers={eat:'t-eat',care:'t-care',avoid:'t-avoid'};
+  const tierName={eat:'Enjoy',care:'Careful',avoid:'Avoid'};
+  const q=foodQ.toLowerCase();
+  let rows='';
+  FOODLIST.forEach(g=>{
+    const items=g[1].filter(it=>(foodTier==='all'||it[2]===foodTier)&&(!q||it[0].toLowerCase().includes(q)||it[1].toLowerCase().includes(q)));
+    if(!items.length)return;
+    rows+='<div class="glabel" style="margin:16px 0 4px">'+g[0]+'</div>'
+     +items.map(it=>{
+       const mk=state.foodmarks[it[0]];
+       return '<div class="foodrow"><div style="flex:1"><div class="fname">'+it[0]+(mk==='safe'?' <span style="font-size:12px">\u2705</span>':mk==='react'?' <span style="font-size:12px">\u26a0\ufe0f</span>':'')+'</div><div class="fnote">'+it[1]+'</div></div><span class="tier '+tiers[it[2]]+'">'+tierName[it[2]]+'</span><button class="mark '+(mk||'')+'" title="Tap to mark: safe for me / trigger for me / clear" onclick="markFood(\''+it[0].replace(/'/g,"\\'")+'\')">'+(mk==='safe'?'\u2713':mk==='react'?'!':'\u00b7')+'</button></div>';
+     }).join('');
+  });
+  const customs=state.customfoods.filter(n=>!q||n.toLowerCase().includes(q));
+  if(customs.length&&foodTier==='all'){
+    rows+='<div class="glabel" style="margin:16px 0 4px">Your own foods</div>'
+     +customs.map(n=>{const mk=state.foodmarks[n];
+      return '<div class="foodrow"><div style="flex:1"><div class="fname">'+esc(n)+(mk==='safe'?' \u2705':mk==='react'?' \u26a0\ufe0f':'')+'</div></div><button class="mark '+(mk||'')+'" onclick="markFood(\''+n.replace(/'/g,"\\'")+'\')">'+(mk==='safe'?'\u2713':mk==='react'?'!':'\u00b7')+'</button><button class="mark" title="Remove" style="margin-left:6px" onclick="removeCustomFood(\''+n.replace(/'/g,"\\'")+'\')">\u2715</button></div>';}).join('');
+  }
+  document.getElementById('s-food').innerHTML=
+   '<h1 class="title">Food</h1><p class="lede">A low-acid starting point, not a rulebook. Reflux triggers are personal: mark what is safe or a trigger <i>for you</i>.</p>'
+   +'<div class="card" style="padding:16px 18px">'+safeCard(fatDial)+'</div>'
+   +safeCard(mealsCard)
+   +safeCard(plannerCard)
+   +safeCard(recipesCard)
+   +safeCard(shoppingCard)
+   +safeCard(reintroCard)
+   +'<div class="card"><h2>Low-acid food guide</h2><div class="csub">Enjoy freely \u00b7 Careful means small portions and note how you do \u00b7 Avoid while symptomatic. The big five: fat, tomato, citrus, coffee, chocolate.</div>'
+   +'<div class="row"><div class="col field"><input type="text" placeholder="Search foods\u2026" value="'+foodQ.replace(/"/g,'&quot;')+'" oninput="foodQ=this.value;renderFood()"/></div></div>'
+   +'<div class="pill-row" style="margin-bottom:6px">'+['all','eat','care','avoid'].map(t=>'<span class="pill'+(foodTier===t?' on':'')+'" onclick="setFoodTier(\''+t+'\')">'+(t==='all'?'All':tierName[t])+'</span>').join('')+'</div>'
+   +rows
+   +'<div class="row" style="margin-top:14px"><div class="col field"><input type="text" id="cfin" placeholder="Add your own food\u2026"/></div><button class="btn btn-ghost btn-sm" style="flex:none" onclick="addCustomFood()">Add</button></div>'
+   +'<div class="disc">General reflux guidance drawn from mainstream NHS-style advice. Triggers vary a lot between people, so your own log and your own dietitian\u2019s plan always win.</div></div>'
+   +safeCard(eatOutCard);
+}
+
+/* ---------------- CARE ---------------- */
+function renderCare(){
+  const p=state.profile,td=takenToday(),streak=doseStreak(),rd=recoveryDay(),si=surgeryIn();
+  document.getElementById('s-care').innerHTML=
+   '<h1 class="title">Care</h1><p class="lede">Meds, your bedtime window, the 14-day reset, and when to stop tracking and ring someone.</p>'
+   +(noDailyMeds()?'<div class="card"><h2>Medication</h2><div class="csub">You are set to as-needed only. Change this in your profile if that changes.</div><button class="btn btn-ghost btn-sm" onclick="go(\'profile\')">Profile</button></div>'
+     :'<div class="card"><h2>Daily meds</h2><div class="csub">'+medName(p)+(p.dose?' \u00b7 '+p.dose:'')+' \u00b7 '+streak+'-day streak</div><button class="btn '+(td?'btn-ghost':'btn-primary')+' btn-sm" onclick="toggleTaken();renderCare()">'+(td?'Taken today \u2713 (tap to undo)':'Log today\u2019s dose')+'</button></div>')
+   +'<div class="card"><h2>Bedtime &amp; the 3-hour rule</h2><div class="csub">RefluxMate counts back three hours from your bedtime to tell you when the kitchen closes</div><div class="field"><label class="fl">Usual bedtime</label><input type="time" value="'+(state.bedtime||'22:30')+'" onchange="state.bedtime=this.value;save();renderCare()"/></div><div class="muted" style="font-size:13px;line-height:1.6">Then use the <b>Last bite</b> button on Home after your final food of the day: it counts you down to safe-to-lie-down.</div></div>'
+   +safeCard(recovCard)
+   +safeCard(weightCard)
+   +'<div class="card"><h2>Reminders</h2><div class="csub">Gentle nudges that only appear while RefluxMate is open</div>'
+   +(noDailyMeds()?'<div class="muted" style="font-size:13.5px">Set a daily medicine in your profile and a meds reminder appears here.</div>'
+     :'<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;font-size:14px"><b>Meds reminder</b><div class="muted" style="font-size:12.5px">after '+(state.reminders.doseTime||'08:00')+' if today is not logged</div></div><button class="btn '+(state.reminders.notify?'btn-primary':'btn-ghost')+' btn-sm" onclick="toggleNotify()">'+(state.reminders.notify?'On':'Turn on')+'</button></div>'
+     +'<div class="field" style="margin-top:10px"><label class="fl">Reminder time</label><input type="time" value="'+(state.reminders.doseTime||'08:00')+'" onchange="state.reminders.doseTime=this.value;save()"/></div>')
+   +'</div>'
+   +'<div class="redflag"><b>See your GP promptly (or ring 111) if you have:</b><br>\u2022 difficulty or pain swallowing, or food sticking<br>\u2022 unexplained weight loss or loss of appetite<br>\u2022 vomiting blood, or black / tarry stools<br>\u2022 persistent vomiting, or symptoms that are new after 55<br>\u2022 reflux most days for more than 3 weeks despite self-care<br><b style="display:block;margin-top:6px">Call 999 for chest pain that spreads to your arm, neck or jaw, or comes with breathlessness, sweating or faintness: that can be your heart, not reflux.</b></div>'
+   +'<div class="card" style="margin-top:16px"><h2>The habits that move the needle</h2><div style="font-size:14px;line-height:1.7">\u2022 Kitchen closed 3 hours before bed. Non-negotiable.<br>\u2022 Raise the head of the bed 15\u201320 cm (blocks or a wedge, not extra pillows).<br>\u2022 Sleep on your left side.<br>\u2022 Smaller meals, eaten slowly, sitting upright.<br>\u2022 Loosen tight waistbands, especially after eating.<br>\u2022 Cut back coffee, alcohol, chocolate, mint and late fatty food, then use the pattern finder to see which of those actually matter for you.<br>\u2022 If you smoke, stopping helps reflux directly.<br>\u2022 Weight around the middle presses on the stomach: even modest loss often helps.</div><div class="disc">General education drawn from mainstream NHS guidance. Your own doctor\u2019s advice always comes first.</div></div>';
+}
+
+/* ---------------- VISIT ---------------- */
+function renderSummary(){
+  const cs=state.checkins.filter(c=>c&&c.date);
+  const at=cs.filter(isAttack).slice(-8).reverse();
+  const pf=patternFinder();
+  const fatDays=Object.keys(state.fat||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&daysBetween(d,today())<=30);
+  const avgFat=fatDays.length?Math.round(fatDays.reduce((a,d)=>a+(Number(state.fat[d])||0),0)/fatDays.length):null;
+  const c30=cs.filter(c=>daysBetween(c.date,today())<=30);
+  const symDays=c30.filter(c=>c.sev&&Object.values(c.sev).some(v=>Number(v)>=2)).length;
+  const gerdDays=c30.filter(c=>clusterDay(c,GERD_KEYS)).length, lprDays=c30.filter(c=>clusterDay(c,LPR_KEYS)).length;
+  const nights=c30.filter(c=>c.sev&&(c.sev.night||0)>=2).length;
+  const tried=(()=>{const cnt={};cs.forEach(c=>(c.relief||[]).forEach(k=>{cnt[k]=(cnt[k]||0)+1;}));
+    return Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,n])=>{const r=RELIEFS.find(x=>x.k===k);return r?r.label.replace(/\s*\(.*?\)/,'')+' ('+n+'\u00d7)':null;}).filter(Boolean);})();
+  const topChips=chipCounts(30).slice(0,5);
+  const el=document.getElementById('s-summary');
+  el.setAttribute('data-printed',new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}));
+  el.innerHTML=
+   '<h1 class="title">Doctor visit</h1><p class="lede">Everything below prints cleanly: use your browser\u2019s Print or Share \u2192 Print.</p>'
+   +'<div class="card"><h2>Summary for my appointment</h2>'
+   +'<div style="font-size:14px;line-height:1.8">'
+   +'<b>Situation:</b> '+(state.profile.situation||'\u2014')+(state.profile.surgery?' \u00b7 14-day reset started '+fmt(state.profile.surgery):'')+'<br>'
+   +'<b>Check-ins logged:</b> '+cs.length+(cs.length?' ('+fmt(cs[0].date)+' to '+fmt(cs[cs.length-1].date)+')':'')+'<br>'
+   +'<b>Last 30 days:</b> symptoms on <b>'+symDays+'</b> of '+c30.length+' logged days \u00b7 <b>'+nights+'</b> night'+(nights===1?'':'s')+' woken \u00b7 <b>'+attacks30()+'</b> rough day'+(attacks30()===1?'':'s')+'<br>'
+   +'<b>By type:</b> heartburn / regurgitation days <b>'+gerdDays+'</b> \u00b7 throat / voice / cough days <b>'+lprDays+'</b>'+(rescue30()?' \u00b7 <b>antacid doses:</b> '+rescue30():'')+'<br>'
+   +'<b>Average daily trigger points (last 30 days, logged days):</b> '+(avgFat!=null?avgFat+' against an allowance of '+(state.profile.budget||5):'not logged yet')+'<br>'
+   +'<b>Medication:</b> '+(medName(state.profile)||'none daily')+(state.profile.dose?' '+esc(state.profile.dose):'')+(noDailyMeds()?'':' \u00b7 current streak '+doseStreak()+' days')
+   +(tried.length?'<br><b>What I have tried when it flares:</b> '+tried.slice(0,6).join(', ')+(state.profile.surgery&&recoveryDay()!=null&&recoveryDay()>=13?' \u00b7 completed the 14-day lifestyle reset':''):'')
+   +(topChips.length?'<br><b>Most-logged triggers, last 30 days:</b> '+topChips.map(x=>esc(x[0])+' ('+x[1]+' day'+(x[1]===1?'':'s')+')').join(', '):'')
+   +'</div>'
+   +(cs.length?'<div style="margin-top:12px"><div class="glabel" style="margin-bottom:6px">Last 14 days at a glance</div>'+heatStrip().replace(/rgba\(255,255,255,\.16\)/g,'#EEE')+'</div>':'')
+   +'</div>'
+   +(at.length?'<div class="card"><h2>Recent rough days</h2>'+at.map(c=>'<div style="display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--line)"><span><b>'+fmt(c.date)+'</b>'+(c.dur?' \u00b7 '+c.dur:'')+((c.loc&&c.loc.length)?' \u00b7 '+c.loc.map(k=>{const l=PAINLOCS.find(x=>x[0]===k);return l?l[1].toLowerCase():k;}).join(', '):'')+'</span><span class="muted" style="text-align:right">'+((c.foods||[]).map(k=>{const f=FOODTAGS.find(x=>x.k===k);return f?f.label:k;}).slice(0,3).join(', ')||'no foods tagged')+'</span></div>').join('')+'<div class="disc">Rough days are check-ins with any symptom at 3+, or two or more symptoms at 2+.</div></div>':'')
+   +(pf&&pf.suspects.length?'<div class="card"><h2>Foods and habits that keep lining up with rough days</h2><div style="font-size:14px;line-height:1.8">'+pf.suspects.map(r=>r.e+' <b>'+r.label+'</b>: rough day within '+(pf.lag===2?'two days':'a day')+' on '+Math.round(r.rate*100)+'% of the '+r.n+' days it was tagged').join('<br>')+'</div><div class="disc">From my own log; correlation, not proof.</div></div>':'')
+   +'<div class="card"><h2>Questions I want to ask</h2><div class="field"><textarea oninput="state.notes=this.value;save()" placeholder="e.g. Should I try a PPI, or come off the one I am on? Do I need a camera test? Could my cough be silent reflux?">'+String(state.notes||'').replace(/</g,'&lt;')+'</textarea></div>'
+   +'<div class="muted" style="font-size:13px;line-height:1.7">Ideas worth asking about, depending on your situation:<br>\u2022 \u201cI have had symptoms on X of the last 30 days and Y nights: what would you recommend?\u201d<br>\u2022 \u201cShould I have an endoscopy or pH test?\u201d<br>\u2022 \u201cIs a PPI right for me, and for how long? How do I come off it safely?\u201d<br>\u2022 LPR: \u201cCould my throat clearing / hoarseness / cough be silent reflux, and would an ENT referral help?\u201d</div></div>'
+   +'<button class="btn btn-primary btn-block" style="margin-bottom:14px" onclick="try{window.print()}catch(e){toast(\'Use your browser menu \u2192 Print\')}">Print this summary</button>'
+   +'<p class="disc">Bring the printout or your phone. A dated log of how often reflux hits, especially at night, is one of the most useful things you can hand a GP or ENT.</p>';
+}
+
+/* ---------------- PROFILE & SETTINGS ---------------- */
+function renderProfile(){
+  const p=state.profile;
+  document.getElementById('s-profile').innerHTML=
+   '<h1 class="title">My profile</h1><p class="lede">Everything stays on this device. No account, no cloud.</p>'
+   +'<div class="card">'
+   +'<div class="field"><label class="fl">Name (optional)</label><input type="text" value="'+String(p.name||'').replace(/"/g,'&quot;')+'" oninput="state.profile.name=this.value;save()"/></div>'
+   +'<div class="field"><label class="fl">Where are you with it?</label><select onchange="state.profile.situation=this.value;save();renderProfile()"><option value="">Choose\u2026</option>'+SITUATIONS.map(s=>'<option'+(p.situation===s?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'
+   +'<div class="field"><label class="fl">Usual bedtime</label><input type="time" value="'+(state.bedtime||'22:30')+'" onchange="state.bedtime=this.value;save();toast(\'Bedtime saved\')"/><div class="muted" style="font-size:12px;margin-top:4px">Used to work out when the kitchen closes (3 hours before).</div></div>'
+   +'<div class="field"><label class="fl">Daily trigger allowance</label><input type="number" min="1" max="20" value="'+(p.budget||5)+'" onchange="state.profile.budget=Math.max(1,Math.min(20,Number(this.value)||5));save();renderProfile()"/><div class="muted" style="font-size:12px;margin-top:4px">How many trigger points you aim to stay under each day. 5 is a fair start; lower it as you learn your patterns.</div></div>'
+   +'<div class="field"><label class="fl">Daily medicine</label><select onchange="state.profile.med=this.value;save();renderProfile()"><option value="">\u00b7</option>'+MED_OPTIONS.map(m=>'<option'+(p.med===m?' selected':'')+'>'+m+'</option>').join('')+'</select></div>'
+   +(p.med==='Other (please specify)'?'<div class="field"><label class="fl">Medicine name</label><input type="text" value="'+String(p.medOther||'').replace(/"/g,'&quot;')+'" oninput="state.profile.medOther=this.value;save()"/></div>':'')
+   +(noDailyMeds()?'':'<div class="field"><label class="fl">Dose (optional)</label><input type="text" placeholder="e.g. 20mg before breakfast" value="'+String(p.dose||'').replace(/"/g,'&quot;')+'" oninput="state.profile.dose=this.value;save()"/></div>')
+   +'<button class="btn btn-primary btn-block" style="margin-top:8px" onclick="toast(\'Saved\');go(\'home\')">Done</button></div>'
+   +'<div class="card"><h2>Example data</h2><div class="csub">Want to see RefluxMate working before you commit? Load a sample month you can erase any time.</div><button class="btn btn-ghost btn-sm" onclick="loadDemo(false)">Load example data</button></div>';
+}
+function openSettings(){
+  openModal('<h2>Settings</h2><div class="csub">RefluxMate '+APPV+' \u00b7 private, on-device</div>'
+   +'<button class="btn btn-ghost btn-block" style="margin-bottom:10px" onclick="closeModal();go(\'profile\')">My profile</button>'
+   +'<button class="btn btn-ghost btn-block" style="margin-bottom:10px" onclick="openGuide()">Install guide, help &amp; disclaimer</button>'
+   +'<button class="btn btn-ghost btn-block" style="margin-bottom:10px" onclick="exportCSV()">Export my data (CSV)</button>'
+   +'<button class="btn btn-ghost btn-block" style="margin-bottom:10px" onclick="backupJSON()">Back up my data (file)</button>'
+   +'<button class="btn btn-ghost btn-block" style="margin-bottom:10px" onclick="restoreJSON()">Restore from a backup</button>'
+   +'<button class="btn btn-ghost btn-block" style="margin-bottom:10px" onclick="loadDemo(false)">Load example data</button>'
+   +'<button class="btn btn-ghost btn-block" style="margin-bottom:16px;color:var(--clay)" onclick="confirmErase()">Erase all data</button>'
+   +'<button class="btn btn-primary btn-block" onclick="closeModal()">Close</button>'
+   +'<p class="disc">Everything you log lives only in this browser on this device. Clearing the site\u2019s browsing data also erases it, so back up first if you want a safety copy.</p>');
+}
+function confirmErase(){
+  openModal('<h2>Erase all data?</h2><p class="lede" style="font-size:15px">This clears everything on this device and cannot be undone.</p>'
+   +'<button class="btn btn-primary btn-block" style="margin-bottom:10px;background:var(--clay)" onclick="localStorage.removeItem(LS);state=blank();draft=null;closeModal();go(\'home\');toast(\'All data erased\')">Yes, erase everything</button>'
+   +'<button class="btn btn-ghost btn-block" onclick="openSettings()">Cancel</button>');
+}
+function exportCSV(){
+  const rows=[['date','type','field','value']];
+  (state.checkins||[]).forEach(c=>{
+    Object.entries(c.sev||{}).forEach(([k,v])=>{if(v)rows.push([c.date,'symptom',k,v]);});
+    (c.foods||[]).forEach(f=>rows.push([c.date,'food',f,1]));
+    (c.triggers||[]).forEach(t=>rows.push([c.date,'trigger',t,1]));
+    (c.relief||[]).forEach(r=>rows.push([c.date,'relief',r,1]));
+    if(c.dur)rows.push([c.date,'attack-duration','dur',c.dur]);
+    if(c.notes)rows.push([c.date,'notes','notes',c.notes]);
+  });
+  Object.entries(state.fat||{}).forEach(([d,g])=>rows.push([d,'trigger-points','points',g]));
+  Object.entries(state.water||{}).forEach(([d,g])=>rows.push([d,'water-glasses','water',g]));
+  Object.entries(state.chips||{}).forEach(([d,c])=>Object.entries(c||{}).forEach(([k,n])=>rows.push([d,'trigger-item',k,n])));
+  Object.entries(state.rescue||{}).forEach(([d,n])=>{if(n)rows.push([d,'antacid-doses','antacid',n]);});
+  (state.weights||[]).forEach(x=>{if(x&&x.date)rows.push([x.date,'weight','kg',x.kg]);});
+  (state.doses||[]).forEach(x=>{if(x&&x.taken)rows.push([x.date,'dose','taken',1]);});
+  Object.entries(state.foodmarks||{}).forEach(([k,v])=>rows.push(['','food-mark',k,v]));
+  (state.reintros||[]).forEach(t=>rows.push([t.ended||t.started,'reintro',t.food,t.verdict]));
+  const csv=rows.map(r=>r.map(x=>{const s=String(x);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\n');
+  try{
+    const blob=new Blob([csv],{type:'text/csv'});const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='refluxmate-data-'+today()+'.csv';a.click();
+    toast('CSV exported');
+  }catch(e){toast('Export is not available in this browser');}
+}
+function loadDemo(fromSetup){
+  if(!fromSetup&&(state.profile.situation||state.checkins.length)){
+    openModal('<h2>Load example data?</h2><p class="lede" style="font-size:15px">This replaces what is on this device with a sample profile so you can explore. Your own data will be cleared.</p>'
+     +'<button class="btn btn-primary btn-block" style="margin-bottom:10px" onclick="closeModal();loadDemo(true)">Yes, load the example</button>'
+     +'<button class="btn btn-ghost btn-block" onclick="closeModal()">Cancel</button>');
+    return;
+  }
+  const demo=blank();
+  demo.onboarded=true;
+  demo.profile={name:'Sam',situation:'Both heartburn and throat symptoms',surgery:isoAgo(9),budget:5,med:'Omeprazole',medOther:'',dose:'20mg',when:'morning'};
+  demo.bedtime='22:30';
+  const days=[30,28,27,25,24,22,20,18,17,15,13,12,10,8,7,5,4,2,1,0];
+  const bad =[0,1,0,3,0,0,1,0,3,0,0,1,0,0,3,0,1,0,0,0];
+  const foodsArr=[['lowacid'],['coffee'],['lowacid'],['coffee','alcohol','tomato'],['lowacid'],['lowacid'],['choc'],['lowacid'],['coffee','fried','tomato'],['lowacid'],['lowacid'],['cheese'],['coffee'],['lowacid'],['alcohol','spicy','tomato'],['lowacid'],['coffee','choc'],['cheese'],['lowacid'],['lowacid']];
+  const trigArr =[[],[],[],['late','lying'],[],[],[],[],['late','bigmeal'],[],[],[],[],[],['late','lying','tight'],[],[],[],[],[]];
+  demo.checkins=days.map((dd,i)=>{
+    const b=bad[i];const sv={};SYMPTOMS.forEach(x=>sv[x.k]=0);
+    sv.heartburn=b;sv.regurg=Math.max(0,b-1);sv.night=b>=2?b-1:0;sv.throat=b?1:0;sv.clear=b>=1?1:0;sv.bloat=b?1:0;
+    return {date:isoAgo(dd),sev:sv,foods:foodsArr[i].filter(f=>FOODTAGS.some(t=>t.k===f)),triggers:trigArr[i].filter(t=>TRIGGERS.some(x=>x.k===t)),relief:b>=2?['antacid','upright','left']:[],dur:b>=3?'1\u20133 hours':'',loc:b>=2?['chest','throat']:[],notes:''};
+  });
+  for(let k=12;k>=0;k--){demo.doses.push({date:isoAgo(k),taken:k!==5});}
+  const demoFat={0:2,1:4,2:2,3:3,4:1,5:3,6:4,7:8,8:6,9:2,10:3,11:3,12:2,13:3,14:2,15:3,16:4,17:9,18:6,19:3,20:3,21:2,22:3,23:3,24:2,25:9,26:7};
+  Object.keys(demoFat).forEach(k=>{demo.fat[isoAgo(Number(k))]=demoFat[k];});
+  demo.foodmarks={'Tomatoes and tomato sauce, ketchup':'react','Coffee (esp. on an empty stomach)':'react','Bananas':'safe','Porridge / oats':'safe','Ginger (fresh, in tea or cooking)':'safe'};
+  demo.reintros=[{food:'Decaf coffee',started:isoAgo(9),ended:isoAgo(7),verdict:'ok'}];
+  const demoChips={0:['Coffee'],1:['Coffee','Chocolate'],2:['Coffee'],3:['Coffee','Tomato-based meal'],5:['Coffee','Glass of wine'],7:['Coffee','Fried / fatty meal','Late meal (within 3h of bed)','Glass of wine'],9:['Coffee'],12:['Coffee','Chocolate'],15:['Coffee','Tomato-based meal','Glass of wine','Late meal (within 3h of bed)'],17:['Coffee','Spicy meal','Glass of wine','Late meal (within 3h of bed)'],20:['Coffee'],25:['Coffee','Tomato-based meal','Glass of wine','Late meal (within 3h of bed)']};
+  Object.keys(demoChips).forEach(k=>{const o={};demoChips[k].forEach(n=>o[n]=1);demo.chips[isoAgo(Number(k))]=o;});
+  [7,15,25].forEach(k=>{demo.rescue[isoAgo(k)]=2;});demo.rescue[isoAgo(1)]=1;
+  [0,1,2,3,4,5,6].forEach(k=>{demo.water[isoAgo(k)]=[6,5,7,4,6,5,3][k];});
+  demo.plan={d0:{b:'Porridge with banana and honey',d:'Baked cod with rice and green beans'},d1:{b:'Overnight oats with pear',l:'Jacket potato with cottage cheese',d:'Chicken and ginger stir-fry with rice'},d2:{d:'Turkey meatballs with courgette \u201cpasta\u201d'}};
+  demo.shopping={'Oats':false,'Bananas':true,'Cod fillets':false,'Fresh ginger':false};
+  demo.weights=[{date:isoAgo(21),kg:84},{date:isoAgo(14),kg:83.4},{date:isoAgo(7),kg:82.9},{date:isoAgo(0),kg:82.5}];
+  state=demo;save();toast('Example data loaded');go('home');
+}
+
+/* ---------------- onboarding & init ---------------- */
+const APPV='v1.2';
+function onboard(){
+  const slides=[
+   {e:'\uD83D\uDD25',h:'Welcome to RefluxMate',b:'A private companion for acid reflux, heartburn and silent reflux (LPR). Everything you log stays on this device, only. No account, no cloud, works offline.'},
+   {e:'\uD83D\uDD75\uFE0F',h:'It finds your triggers',b:'Tag foods and habits in a one-minute daily check-in, and RefluxMate quietly maps which ones actually line up with your rough days and nights, counting the day before too, because silent reflux lags.'},
+   {e:'\uD83C\uDF7D\uFE0F',h:'Kitchen closes at\u2026',b:'Tell it your bedtime and it counts back three hours. Tap Last bite after dinner and it counts you down to safe-to-lie-down. That one habit fixes more reflux than any food list.'},
+   {e:'\uD83E\uDE7A',h:'Made for real life',b:'Rough-day and night logs your GP or ENT can actually use, a trigger tally instead of a food ban, meals and recipes without the tomato-citrus-chilli ambush, and a 14-day reset. Not medical advice: the full disclaimer and install guide are always under the settings cog. Take a look with example data, or start your own.'}
+  ];
+  let i=0;
+  const show=()=>{
+    const sl=slides[i];
+    openModal('<div style="text-align:center;padding:8px 4px"><div style="font-size:46px;margin-bottom:6px">'+sl.e+'</div><h2 style="font-size:24px">'+sl.h+'</h2><p class="lede" style="font-size:15px;margin:10px auto 4px;max-width:300px">'+sl.b+'</p>'
+     +'<div style="display:flex;justify-content:center;gap:7px;margin:18px 0 6px">'+slides.map((_,j)=>'<div style="width:8px;height:8px;border-radius:99px;background:'+(j===i?'var(--pine)':'var(--line)')+'"></div>').join('')+'</div>'
+     +(i<slides.length-1
+       ?'<button class="btn btn-primary btn-block" style="margin-bottom:8px" onclick="_onbNext()">Next</button><button class="btn btn-ghost btn-block" onclick="_onbDone()">Skip</button>'
+       :'<button class="btn btn-primary btn-block" style="margin-bottom:8px" onclick="_onbDone();loadDemo(true)">Explore with example data</button><button class="btn btn-ghost btn-block" onclick="_onbDone();go(\'profile\')">Set up my profile</button>')
+     +'</div>');
+  };
+  window._onbNext=()=>{i++;show();};
+  window._onbDone=()=>{state.onboarded=true;save();closeModal();};
+  show();
+}
+
+/* offline: register the service worker if this is served over http(s) and sw.js exists next to this file */
+(function(){try{
+  if(location.protocol!=='file:'&&'serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').then(reg=>{
+      try{reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)toast('RefluxMate updated \u2014 reopen to get the latest');});});}catch(e){}
+    }).catch(()=>{});
+  }
+}catch(e){}})();
+/* init */
+try{
+  if(!state.onboarded&&!state.profile.situation&&!state.checkins.length)onboard();
+}catch(e){try{console.error(e);}catch(_){}}
+render();
+try{maybeNotify();document.addEventListener('visibilitychange',()=>{if(!document.hidden)maybeNotify();});}catch(e){}
+</script>
+</body>
+</html>
